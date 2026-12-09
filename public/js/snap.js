@@ -181,8 +181,10 @@
     m.style.top = Math.min(r.bottom + 6, innerHeight - m.offsetHeight - 8) + 'px';
     m.style.left = Math.max(8, Math.min(r.right - m.offsetWidth, innerWidth - m.offsetWidth - 8)) + 'px';
     m.querySelectorAll('button[data-i]').forEach((b) => (b.onclick = () => { closeMenu(); items[b.dataset.i].onClick(); }));
-    setTimeout(() => document.addEventListener('click', closeMenu, { once: true }), 0);
+    m._ts = performance.now();
   }
+  // One listener: a click outside the open menu, made after it opened, closes it.
+  document.addEventListener('click', (e) => { const m = document.querySelector('.sx-menu'); if (m && !m.contains(e.target) && e.timeStamp > m._ts) closeMenu(); });
   function closeMenu() { document.querySelectorAll('.sx-menu').forEach((m) => m.remove()); }
 
   // ── drawer forms ──

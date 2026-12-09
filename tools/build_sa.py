@@ -13,11 +13,9 @@ src = (root / 'snapshots/super-admin.html').read_text(encoding='utf-8')
 src = re.sub(r'<nav class="xp-bar">.*?</nav>', '', src, count=1, flags=re.S)
 src = re.sub(r'<script>\s*const screens = \[\.\.\.document\.querySelectorAll\(\'\.xp-screen\'\)\].*?</script>', '', src, flags=re.S)
 
-# 1b. Post as Shipper is exported as three screens with no form in them; keep the first as
-#     'post-as-shipper' (the app draws the steps) and drop the other two.
-src = src.replace('<section class="xp-screen" id="1-pick-the-shipper">', '<section class="xp-screen" id="post-as-shipper">')
-for sid in ('2-the-load-form', '3-posted'):
-    src = re.sub(r'<section class="xp-screen" id="%s">.*?</section>' % sid, '', src, count=1, flags=re.S)
+# 1b. Post as Shipper is three screens: keep all three, with short ids the app uses.
+for old, new in (('1-pick-the-shipper', 'post-as-shipper'), ('2-the-load-form', 'ps-load'), ('3-posted', 'ps-posted')):
+    src = src.replace('<section class="xp-screen" id="%s">' % old, '<section class="xp-screen" id="%s">' % new)
 src = re.sub(r'href="#(1-pick-the-shipper|2-the-load-form|3-posted)"', 'href="#post-as-shipper"', src)
 
 # 2. Full-height screens now that the bar is gone; hide every screen until the app picks one.

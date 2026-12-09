@@ -1643,7 +1643,7 @@ window.LS_SYNC = {
     const b = r.data.base; if (!b) return null;
     const rel = iso => Math.round((new Date(iso) - new Date()) / 6e4);
     return {id:r.load_ref, ref:b.ref || '', shipper:b.shipper, contact:b.contact, ssales:b.ssales || {name:'', phone:''}, customer:b.customer,
-      from:b.from, to:b.to, km:b.km, ttype:b.ttype, tons:b.tons, goods:b.goods, pack:b.pack || '', odc:!!b.odc, note:b.note || '',
+      from:b.from, to:b.to, km:b.km || "", ttype:b.ttype, tons:b.tons, goods:b.goods, pack:b.pack || '', odc:!!b.odc, note:b.note || '',
       pricing:b.pricing, sprice:b.sprice, adv:b.adv, balBy:b.balBy, credit:b.credit, posted:CLOCK + rel(b.posted_at), postedBy:b.postedBy,
       report:CLOCK + rel(b.report_at), owner:null, status:'tosend', mincut:500, brokers:[], own:[], offers:[], driver:null, memo:null, calls:[], events:[]};
   },
