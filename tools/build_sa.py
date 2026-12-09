@@ -11,8 +11,7 @@ src = (root / 'snapshots/super-admin.html').read_text(encoding='utf-8')
 
 # 1. Drop the export's switcher bar and its script (the last <script> in the file).
 src = re.sub(r'<nav class="xp-bar">.*?</nav>', '', src, count=1, flags=re.S)
-last = src.rfind('<script>')
-src = src[:last] + src[src.index('</script>', last) + len('</script>'):]
+src = re.sub(r'<script>\s*const screens = \[\.\.\.document\.querySelectorAll\(\'\.xp-screen\'\)\].*?</script>', '', src, flags=re.S)
 
 # 1b. Post as Shipper is exported as three screens with no form in them; keep the first as
 #     'post-as-shipper' (the app draws the steps) and drop the other two.

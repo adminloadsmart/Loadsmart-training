@@ -480,102 +480,115 @@
   }
 
   // ═════════════ POST AS SHIPPER ═════════════
-  const post = { step: 1, shipper: null };
+  // Single page, as in the design: shipper on top, four numbered sections, live Load Preview on the right.
+  const post = { step: 1, shipper: null, v: { drop: 'by', price: 'target', adv: 80, trucks: 1, balBy: 'Shipper' } };
   function postAsShipper() {
     const sec = S.section('post-as-shipper');
-    // Stepper: the export marks step 1 as current; copy its classes to whichever step is current.
     const circles = $$('main span', sec).filter((x) => /^[123]$/.test(x.textContent.trim()) && /h-9/.test(x.className)).slice(0, 3);
-    const labels = circles.map((c) => c.nextElementSibling || c.parentElement.querySelector('span:not(:first-child)'));
-    if (!sec._step) sec._step = { onC: circles[0]?.className, offC: circles[1]?.className, onL: labels[0]?.className, offL: labels[1]?.className };
-    circles.forEach((c, i) => { c.className = i + 1 <= post.step ? sec._step.onC : sec._step.offC; if (labels[i]) labels[i].className = i + 1 === post.step ? sec._step.onL : sec._step.offL; });
-    // Our content goes after the stepper.
+    const labels = circles.map((c) => c.nextElementSibling);
+    if (!sec._step && circles.length) sec._step = { onC: circles[0].className, offC: circles[1].className, onL: labels[0]?.className, offL: labels[1]?.className };
+    const stepNow = post.step === 3 ? 3 : post.shipper ? 2 : 1;
+    circles.forEach((c, i) => { c.className = i + 1 <= stepNow ? sec._step.onC : sec._step.offC; if (labels[i]) labels[i].className = i + 1 === stepNow ? sec._step.onL : sec._step.offL; });
     const main = $('main', sec);
     let host = $('#sx-post', sec);
     if (!host) {
       let top = circles[0]; while (top && top.parentElement !== main && top.parentElement !== main.firstElementChild) top = top.parentElement;
-      host = document.createElement('div'); host.id = 'sx-post'; host.style.marginTop = '24px';
+      host = document.createElement('div'); host.id = 'sx-post'; host.style.marginTop = '20px';
       (top || main.firstElementChild).after(host);
       for (let n = host.nextElementSibling; n; n = host.nextElementSibling) n.remove();
     }
-    if (post.step === 1) {
-      const ok = D.shipper.filter((s) => s.status === 'approved');
-      host.innerHTML = `<div class="sx-card"><h3 style="font:600 17px Poppins,Inter,sans-serif;margin:0 0 4px">Which shipper is this load for?</h3>
-        <p style="margin:0 0 14px;color:hsl(var(--muted-foreground));font-size:14px">Only approved shippers can post. Blacklisted and unapproved shippers are not listed.</p>
-        <input class="sx-in" id="sx-ship-q" placeholder="Search shipper, city or GSTIN" style="margin-bottom:12px">
-        <div class="sx-pick" id="sx-ship-list"></div></div>`;
-      const draw = (q = '') => { $('#sx-ship-list', host).innerHTML = ok.filter((s) => matches(q, s.name, s.city, s.gstin)).map((s) => `<button data-k="${esc(s.key)}"><span><b>${esc(s.name)}</b><small>${esc(s.city)} · ${esc(s.gstin)}${s.salesperson ? ' · ' + esc(s.salesperson) : ''}</small></span><span>→</span></button>`).join('') || '<p style="color:hsl(var(--muted-foreground))">No approved shipper matches. Approve one in Shippers first.</p>';
-        $$('#sx-ship-list button', host).forEach((b) => (b.onclick = () => { post.shipper = byKey('shipper', b.dataset.k); post.step = 2; postAsShipper(); })); };
-      $('#sx-ship-q', host).oninput = (e) => draw(e.target.value.toLowerCase()); draw();
-    } else if (post.step === 2) {
-      const sp = post.shipper; const set = D.settings;
-      const tomorrow = new Date(Date.now() + 864e5); const rep = `${tomorrow.toISOString().slice(0, 10)}T09:00`;
-      const F = [
-        { type: 'section', label: 'Shipper' },
-        { type: 'html', html: `<div class="sx-box"><b>${esc(sp.name)}</b><span class="sub">${esc(sp.city)} · ${esc(sp.gstin)}${sp.salesperson ? ' · Sales: ' + esc(sp.salesperson) : ''}</span> <button class="sx-btn sm ghost" id="sx-change" style="margin-top:8px">Change shipper</button></div>` },
-        { type: 'row', cols: 3, fields: [{ k: 'ref', label: "Shipper's reference", placeholder: 'PO 88214' }, { k: 'contact_name', label: 'Shipper contact', required: true }, { k: 'contact_phone', label: 'Contact mobile', required: true, pattern: /^[6-9]\d{9}$/, patternMsg: 'Mobile should be a 10-digit Indian number.' }] },
-        { k: 'customer', label: 'Consignee (who receives the goods)', required: true },
-        { type: 'section', label: 'Loading point' },
-        { type: 'row', fields: [{ k: 'from_door', label: 'Building, plot or gate', required: true }, { k: 'from_area', label: 'Area', required: true }] },
-        { type: 'row', cols: 3, fields: [{ k: 'from_city', label: 'City', required: true }, { k: 'from_state', label: 'State', required: true }, { k: 'from_pin', label: 'PIN', required: true, pattern: /^\d{6}$/, patternMsg: 'PIN should be 6 digits.' }] },
-        { type: 'section', label: 'Unloading point' },
-        { type: 'row', fields: [{ k: 'to_door', label: 'Building, plot or gate', required: true }, { k: 'to_area', label: 'Area', required: true }] },
-        { type: 'row', cols: 3, fields: [{ k: 'to_city', label: 'City', required: true }, { k: 'to_state', label: 'State', required: true }, { k: 'to_pin', label: 'PIN', required: true, pattern: /^\d{6}$/, patternMsg: 'PIN should be 6 digits.' }] },
-        { type: 'section', label: 'Truck and goods' },
-        { type: 'row', cols: 3, fields: [{ k: 'ttype', label: 'Truck type', type: 'select', required: true, options: set.truck_types || [] }, { k: 'tons', label: 'Weight (tons)', type: 'number', required: true, min: 1 }, { k: 'km', label: 'Distance (km)', type: 'number', required: true, min: 1 }] },
-        { type: 'row', fields: [{ k: 'goods', label: 'Goods', required: true, placeholder: 'Corrugated boxes' }, { k: 'pack', label: 'Packing', placeholder: 'Bundles, 640' }] },
-        { k: 'odc', label: 'Over-dimensional cargo (ODC)', type: 'check' },
-        { k: 'report_at', label: 'Truck to report at loading point', type: 'datetime-local', required: true },
-        { type: 'section', label: 'Price and payment' },
-        { k: 'pricing', label: 'Pricing', type: 'radio', options: [['expected', 'Shipper gives an expected price'], ['quote', 'Shipper asks for a quote']] },
-        { type: 'row', cols: 3, fields: [{ k: 'sprice', label: 'Expected price (₹)', type: 'number', min: 0 }, { k: 'adv', label: 'Advance from shipper (%)', type: 'number', min: 0 }, { k: 'credit', label: 'Credit days', type: 'number', min: 0 }] },
-        { k: 'balBy', label: 'Balance paid by', type: 'select', options: ['Shipper', 'Consignee'], blank: false },
-        { k: 'note', label: 'Note for the carrier', type: 'textarea', placeholder: 'Gate closes at 8 pm. Driver must carry tarpaulin.' },
-      ];
-      const vals = { pricing: 'expected', adv: 50, credit: sp.credit_days ?? 7, balBy: 'Shipper', report_at: rep, contact_name: sp.contact_name || '', contact_phone: sp.mobile || '' };
-      host.innerHTML = `<div class="sx-card"><div class="sx-err" hidden></div>${F.map((f) => S.fieldHTML(f, f.type === 'row' ? vals : vals[f.k])).join('')}
-        <div id="sx-mkt" class="sx-info"></div>
-        <div style="display:flex;gap:8px;justify-content:flex-end"><button class="sx-btn ghost" id="sx-back">Back</button><button class="sx-btn" id="sx-post-go">Post load</button></div></div>`;
-      const mkt = () => {
-        const q = $('#f_pricing input:checked', host)?.value === 'quote';
-        $('#f_sprice', host).closest('.sx-field').style.display = q ? 'none' : '';
-        const p = Number($('#f_sprice', host).value || 0); const m = (set.central_margin_pct || 0) / 100;
-        $('#sx-mkt', host).textContent = q ? `Brokers are asked for rates; the shipper sees the best bid plus the ${set.central_margin_pct}% central margin.` : p ? `Goes to market at ${inr(p * (1 - m))} (central margin ${set.central_margin_pct}%). Floor ${set.floor_margin_pct}%.` : 'Enter the expected price.';
-      };
-      $$('#f_pricing input', host).forEach((r) => (r.onchange = mkt)); $('#f_sprice', host).oninput = mkt; mkt();
-      $('#sx-change', host).onclick = () => { post.step = 1; postAsShipper(); };
-      $('#sx-back', host).onclick = () => { post.step = 1; postAsShipper(); };
-      $('#sx-post-go', host).onclick = async (e) => {
-        const b = e.currentTarget; const err = $('.sx-err', host); err.hidden = true; b.disabled = true;
-        try {
-          const v = S.readFields(F, host);
-          if (v.pricing === 'expected' && !(v.sprice > 0)) throw new Error('Enter the expected price, or choose "asks for a quote".');
-          if (new Date(v.report_at) < new Date()) throw new Error('Reporting time must be in the future.');
-          if (v.adv > (set.advance_cap_pct || 90)) throw new Error(`Advance cannot be more than ${set.advance_cap_pct || 90}%.`);
-          const salesP = D.profiles.find((p) => p.full_name === sp.salesperson);
-          const base = {
-            ref: v.ref, shipper: sp.name, shipper_key: sp.key, contact: { name: v.contact_name, phone: v.contact_phone, role: 'Dispatch' },
-            ssales: { name: sp.salesperson || '', phone: salesP?.mobile || '' }, customer: v.customer,
-            from: { door: v.from_door, area: v.from_area, city: v.from_city, state: v.from_state, pin: v.from_pin },
-            to: { door: v.to_door, area: v.to_area, city: v.to_city, state: v.to_state, pin: v.to_pin },
-            km: v.km, ttype: v.ttype, tons: v.tons, goods: v.goods, pack: v.pack, odc: v.odc, note: v.note,
-            pricing: v.pricing, sprice: v.pricing === 'expected' ? v.sprice : null, adv: v.adv ?? 0, balBy: v.balBy, credit: v.credit ?? 0,
-            report_at: new Date(v.report_at).toISOString(), posted_at: new Date().toISOString(),
-            postedBy: `${isSA ? 'Super Admin' : 'Approval team'} (in shipper account) · ${me.full_name}`,
-            margin_pct: set.central_margin_pct, floor_pct: set.floor_margin_pct, settings_version: set.version,
-          };
-          const { data, error } = await sb.from('loads').insert({ stage: 'posted', team: 'placement', shipper_name: sp.name, lane: `${v.from_city} → ${v.to_city}`, data: { base } }).select().single();
-          if (error) throw new Error(error.message);
-          await sb.from('activity').insert({ load_id: data.id, actor: me.id, kind: 'posted', summary: `Posted on behalf of ${sp.name} by ${me.full_name}` });
-          post.step = 3; post.posted = data; await loadAll(); postAsShipper();
-        } catch (x) { err.textContent = x.message; err.hidden = false; err.scrollIntoView({ block: 'nearest' }); b.disabled = false; }
-      };
-    } else {
+    if (post.step === 3) {
       const l = post.posted;
       host.innerHTML = `<div class="sx-card"><h3 style="font:600 19px Poppins,Inter,sans-serif;margin:0 0 6px">Load ${esc(l.load_ref)} is posted</h3>
-        <p style="margin:0 0 16px;color:hsl(var(--muted-foreground))">${esc(l.shipper_name)} · ${esc(l.lane)}. It is now in Placement's New loads for the team to claim.</p>
+        <p style="margin:0 0 16px;color:hsl(var(--muted-foreground))">${esc(l.shipper_name)} · ${esc(l.lane)}. It is now in Placement's New loads.</p>
         <div style="display:flex;gap:8px"><button class="sx-btn" id="sx-again">Post another load</button><a class="sx-btn ghost" href="#all-loads" style="text-decoration:none">See All Loads</a></div></div>`;
-      $('#sx-again', host).onclick = () => { post.step = 1; post.shipper = null; postAsShipper(); };
+      $('#sx-again', host).onclick = () => { post.step = 1; post.shipper = null; post.v = { drop: 'by', price: 'target', adv: 80, trucks: 1, balBy: 'Shipper' }; postAsShipper(); };
+      return;
     }
+    const v = post.v; const set = D.settings; const sp = post.shipper;
+    const ok = D.shipper.filter((s) => s.status === 'approved');
+    const recent = [...new Set(D.loads.map((l) => l.data?.base?.shipper_key).filter(Boolean))].map((k) => byKey('shipper', k)).filter((s) => s && s.status === 'approved');
+    const recentChips = (recent.length ? recent : ok).slice(0, 4);
+    const places = (k) => [...new Map(D.loads.filter((l) => !sp || l.data?.base?.shipper_key === sp.key).map((l) => l.data?.base?.[k]).filter(Boolean).map((p) => [p.door + p.city, p])).values()].slice(0, 4);
+    const inp = (k, ph, type = 'text', extra = '') => `<input class="sx-in" data-k="${k}" type="${type}" placeholder="${esc(ph)}" value="${esc(v[k] ?? '')}" ${extra}>`;
+    const fld = (label, html, req, hint) => `<div class="sx-field"><label>${esc(label)}${req ? ' <span style="color:#B91C1C">*</span>' : ''}</label>${html}${hint ? `<span class="hint">${esc(hint)}</span>` : ''}</div>`;
+    const addr = (p, ab, label, chipsLabel, list) => `${fld(label, `<div class="ps-pt"><span class="${ab.toLowerCase() === 'a' ? 'a' : 'b'}">${ab}</span><input data-k="${p}_door" placeholder="${p === 'from' ? 'Search a loading point' : 'Search a delivery point'}" value="${esc(v[p + '_door'] || '')}"></div>`, true)}
+      ${list.length ? `<div class="ps-chips" style="margin:-4px 0 12px"><b style="color:hsl(var(--muted-foreground))">${chipsLabel}</b>${list.map((x, i) => `<button class="ps-chip" data-pt="${p}:${i}">${esc(x.door.split(',')[0])}</button>`).join('')}</div>` : ''}
+      <div class="sx-g3">${fld('Area', inp(p + '_area', 'Area'), true)}${fld('City', inp(p + '_city', 'City'), true)}${fld('State', inp(p + '_state', 'State'), true)}</div>
+      <div class="sx-g3">${fld('PIN', inp(p + '_pin', '6 digits', 'text', 'inputmode="numeric" maxlength="6"'), true)}</div>`;
+    const minPick = new Date(Date.now() + 3 * 36e5); const iso = (d) => new Date(d.getTime() - d.getTimezoneOffset() * 6e4).toISOString().slice(0, 16);
+    const done = [
+      !!(sp && v.title),
+      !!(v.from_door && v.from_area && v.from_city && v.from_state && /^\d{6}$/.test(v.from_pin || '') && v.to_door && v.to_area && v.to_city && v.to_state && /^\d{6}$/.test(v.to_pin || '') && v.report_at),
+      !!(v.goods && v.tons > 0 && v.customer),
+      !!(v.ttype && v.km > 0 && (v.price === 'quote' || v.sprice > 0) && v.contact_name && /^[6-9]\d{9}$/.test(v.contact_phone || '')),
+    ];
+    const nDone = done.filter(Boolean).length;
+    const SEC = ['load title', 'where and when', 'cargo', 'truck and price'];
+    const num = (i) => `<div class="ps-num ${done[i] ? 'done' : ''}">${done[i] ? '✓' : i + 1}</div>`;
+    const pv = (x) => (x ? `<dd class="set">${esc(x)}</dd>` : '<dd>Not set</dd>');
+    const when = (x) => (x ? new Date(x).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }) : '');
+    host.innerHTML = `<div class="ps-wrap"><div class="ps-form">
+      <div class="ps-top">${sp ? `<div class="sx-box" style="background:#fff;margin:0"><b>${esc(sp.name)}</b><span class="sub">${esc(sp.city)} · ${esc(sp.gstin)}${sp.salesperson ? ' · Sales: ' + esc(sp.salesperson) : ''}</span><button class="sx-btn sm ghost" id="ps-change" style="margin-top:10px">Change shipper</button></div>`
+        : `${fld('Shipper', `<select class="sx-sel" id="ps-ship"><option value="">Search an approved shipper…</option>${ok.map((s) => `<option value="${esc(s.key)}">${esc(s.name)} · ${esc(s.city)}</option>`).join('')}</select>`, true, 'Only approved shippers can post.')}`}
+        ${sp ? '' : `<div class="ps-chips"><b>Recent</b>${recentChips.map((s) => `<button class="ps-chip" data-ship="${esc(s.key)}">${esc(s.name)}</button>`).join('')}</div>`}</div>
+      <div class="ps-sec">${num(0)}<div><h3>Load title</h3><div class="sx-g2">${fld('Load title', inp('title', 'Steel coils to Ahmedabad'), true)}${fld("Shipper's reference", inp('ref', 'PO 88214'))}</div></div></div>
+      <div class="ps-sec">${num(1)}<div><h3>Where and When</h3>
+        ${addr('from', 'A', 'Pickup', 'Loading point master', places('from'))}
+        ${addr('to', 'B', 'Drop', 'Your locations', places('to'))}
+        ${fld('Pickup date and time', inp('report_at', '', 'datetime-local', `min="${iso(minPick)}"`), true, 'Market fleet: at least 3 hours after you post.')}
+        ${fld('Drop timing', `<div class="ps-seg" data-seg="drop"><button class="${v.drop === 'by' ? 'on' : ''}" data-val="by">Deliver by</button><button class="${v.drop === 'appt' ? 'on' : ''}" data-val="appt">Appointment</button></div>`)}
+        ${fld(v.drop === 'appt' ? 'Appointment' : 'Deliver by', inp('deliver_at', 'No deadline', 'datetime-local'), v.drop === 'appt', v.drop === 'appt' ? 'Date and time the consignee expects the truck.' : 'Optional. Must be after pickup.')}</div></div>
+      <div class="ps-sec">${num(2)}<div><h3>Cargo</h3>
+        <div class="sx-g2">${fld('Cargo', inp('goods', 'Corrugated boxes'), true)}${fld('Weight (tons)', inp('tons', '16', 'number', 'min="1"'), true)}</div>
+        <div class="sx-g2">${fld('Packing', inp('pack', 'Bundles, 640'))}${fld('Consignee (who receives the goods)', inp('customer', 'Kavera Polymers'), true)}</div>
+        <label class="sx-check" style="margin-bottom:4px"><input type="checkbox" data-k="odc" ${v.odc ? 'checked' : ''}> Over-dimensional cargo (ODC)</label></div></div>
+      <div class="ps-sec">${num(3)}<div><h3>Truck and price</h3>
+        <div class="sx-g3">${fld('Truck', `<select class="sx-sel" data-k="ttype"><option value="">Select…</option>${(set.truck_types || []).map((t) => `<option ${v.ttype === t ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select>`, true)}${fld('Number of trucks', inp('trucks', '1', 'number', 'min="1"'))}${fld('Distance (km)', inp('km', '520', 'number', 'min="1"'), true)}</div>
+        ${fld('Price', `<div class="ps-seg" data-seg="price"><button class="${v.price === 'target' ? 'on' : ''}" data-val="target">Target freight</button><button class="${v.price === 'quote' ? 'on' : ''}" data-val="quote">Ask for a quote</button></div>`)}
+        <div class="sx-g3">${v.price === 'target' ? fld('Target freight (₹)', inp('sprice', '41000', 'number', 'min="1"'), true) : ''}${fld('Advance before loading (%)', inp('adv', '80', 'number', 'min="0"'))}${fld('Credit days', inp('credit', String(sp?.credit_days ?? 7), 'number', 'min="0"'))}</div>
+        <div class="sx-g3">${fld('Shipper contact', inp('contact_name', 'Name'), true)}${fld('Contact mobile', inp('contact_phone', '10 digits'), true)}${fld('Balance paid by', `<select class="sx-sel" data-k="balBy">${['Shipper', 'Consignee'].map((x) => `<option ${v.balBy === x ? 'selected' : ''}>${x}</option>`).join('')}</select>`)}</div>
+        ${fld('Note for the carrier', `<textarea class="sx-ta" data-k="note" placeholder="Gate closes at 8 pm. Driver must carry tarpaulin.">${esc(v.note || '')}</textarea>`)}</div></div>
+    </div>
+    <div class="ps-side"><div class="ps-prev"><div class="hd">LOAD PREVIEW <span class="tag">Market fleet</span></div>
+      <div class="rt"><div><b>${esc(v.from_city || 'Pickup')}</b><small>${esc(v.from_city ? v.from_state || '' : 'Add pickup')}</small></div><div style="opacity:.7;padding-top:6px">🚚</div><div style="text-align:right"><b>${esc(v.to_city || 'Drop')}</b><small>${esc(v.to_city ? v.to_state || '' : 'Add drop')}</small></div></div>
+      <dl><div><dt>Pickup</dt>${pv(when(v.report_at))}</div><div><dt>${v.drop === 'appt' ? 'Appointment' : 'Deliver by'}</dt>${pv(when(v.deliver_at))}</div>
+        <div><dt>Truck</dt>${pv(v.ttype)}</div><div><dt>Body and trucks</dt><dd class="set">${esc((v.ttype || 'Body not set').split('·')[0].trim())}, ${esc(v.trucks || 1)} truck${v.trucks > 1 ? 's' : ''}</dd></div>
+        <div><dt>Cargo</dt>${pv(v.goods)}</div><div><dt>Weight</dt>${pv(v.tons ? v.tons + ' T' : '')}</div></dl>
+      <div class="fr">Target freight<b>${v.price === 'quote' ? 'Quote' : v.sprice ? inr(v.sprice) : 'Not set'}</b><span style="color:#C4D3EB;font-size:14px">${esc(v.adv ?? 80)}% advance before loading</span></div>
+      <div class="fr" style="margin-top:18px">Goes to</div><div style="display:inline-flex;align-items:center;gap:8px;background:#1E2B4A;border-radius:999px;padding:6px 14px 6px 6px;margin-top:8px"><span style="width:24px;height:24px;border-radius:50%;background:#2563EB;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700">L</span>Loadsmart</div>
+      <div class="bar"><i style="width:${nDone * 25}%"></i></div><div style="font-size:13px;color:#C4D3EB">${nDone} of 4 sections done</div></div>
+      <div class="ps-left"><div class="sx-err" hidden></div><h4>${nDone === 4 ? 'Ready to post' : `${4 - nDone} section${4 - nDone > 1 ? 's' : ''} left`}</h4><p>${nDone === 4 ? 'The load goes to Placement as soon as you post.' : `Complete ${SEC.filter((_, i) => !done[i]).join(', ')} to post load.`}</p><button class="ps-post" id="ps-go" ${nDone === 4 ? '' : 'disabled'}>Post load</button></div></div></div>`;
+    // events
+    const pick = (k) => { post.shipper = byKey('shipper', k); if (post.shipper) { v.contact_name ||= post.shipper.contact_name || ''; v.contact_phone ||= post.shipper.mobile || ''; } postAsShipper(); };
+    $('#ps-ship', host) && ($('#ps-ship', host).onchange = (e) => pick(e.target.value));
+    $$('[data-ship]', host).forEach((b) => (b.onclick = () => pick(b.dataset.ship)));
+    $('#ps-change', host) && ($('#ps-change', host).onclick = () => { post.shipper = null; postAsShipper(); });
+    let t; const redraw = () => { clearTimeout(t); t = setTimeout(() => { const a = document.activeElement?.dataset?.k; const pos = document.activeElement?.selectionStart; postAsShipper(); if (a) { const el = $(`[data-k="${a}"]`, host); if (el) { el.focus(); try { el.setSelectionRange(pos, pos); } catch {} } } }, 500); };
+    $$('[data-k]', host).forEach((el) => (el.oninput = el.onchange = () => { v[el.dataset.k] = el.type === 'checkbox' ? el.checked : el.type === 'number' ? (el.value === '' ? null : Number(el.value)) : el.value; redraw(); }));
+    $$('[data-seg] button', host).forEach((b) => (b.onclick = () => { v[b.parentElement.dataset.seg] = b.dataset.val; postAsShipper(); }));
+    $$('[data-pt]', host).forEach((b) => (b.onclick = () => { const [p, i] = b.dataset.pt.split(':'); const x = places(p)[i]; Object.assign(v, { [p + '_door']: x.door, [p + '_area']: x.area, [p + '_city']: x.city, [p + '_state']: x.state, [p + '_pin']: x.pin }); postAsShipper(); }));
+    $('#ps-go', host).onclick = async (e) => {
+      const b = e.currentTarget; const err = $('.sx-err', host); err.hidden = true; b.disabled = true;
+      try {
+        if (new Date(v.report_at) < new Date(Date.now() + 3 * 36e5 - 6e4)) throw new Error('Pickup must be at least 3 hours after you post.');
+        if (v.deliver_at && new Date(v.deliver_at) <= new Date(v.report_at)) throw new Error('Deliver by must be after pickup.');
+        if ((v.adv ?? 0) > (set.advance_cap_pct || 90)) throw new Error(`Advance cannot be more than ${set.advance_cap_pct || 90}%.`);
+        const salesP = D.profiles.find((p) => p.full_name === sp.salesperson);
+        const A = (p) => ({ door: v[p + '_door'], area: v[p + '_area'], city: v[p + '_city'], state: v[p + '_state'], pin: v[p + '_pin'] });
+        const base = { title: v.title, ref: v.ref || '', shipper: sp.name, shipper_key: sp.key, contact: { name: v.contact_name, phone: v.contact_phone, role: 'Dispatch' },
+          ssales: { name: sp.salesperson || '', phone: salesP?.mobile || '' }, customer: v.customer, from: A('from'), to: A('to'), km: v.km, ttype: v.ttype, trucks: v.trucks || 1,
+          tons: v.tons, goods: v.goods, pack: v.pack || '', odc: !!v.odc, note: v.note || '', pricing: v.price === 'quote' ? 'quote' : 'expected', sprice: v.price === 'quote' ? null : v.sprice,
+          adv: v.adv ?? 80, balBy: v.balBy || 'Shipper', credit: v.credit ?? sp.credit_days ?? 7, report_at: new Date(v.report_at).toISOString(),
+          deliver: v.deliver_at ? { kind: v.drop === 'appt' ? 'appointment' : 'date', at: new Date(v.deliver_at).toISOString() } : null,
+          posted_at: new Date().toISOString(), postedBy: `${isSA ? 'Super Admin' : 'Approval team'} (in shipper account) · ${me.full_name}`,
+          margin_pct: set.central_margin_pct, floor_pct: set.floor_margin_pct, settings_version: set.version };
+        const { data, error } = await sb.from('loads').insert({ stage: 'posted', team: 'placement', shipper_name: sp.name, lane: `${v.from_city} → ${v.to_city}`, data: { base } }).select().single();
+        if (error) throw new Error(error.message);
+        await sb.from('activity').insert({ load_id: data.id, actor: me.id, kind: 'posted', summary: `Posted on behalf of ${sp.name} by ${me.full_name}` });
+        post.step = 3; post.posted = data; await loadAll(); postAsShipper();
+      } catch (x) { err.textContent = x.message; err.hidden = false; b.disabled = false; }
+    };
   }
 
   // ═════════════ ALL LOADS ═════════════
@@ -659,7 +672,7 @@
   function route() {
     const id = location.hash.slice(1);
     current = SCREENS[id] ? id : 'all-loads';
-    if (current === 'post-as-shipper' && post.step === 3) { post.step = 1; post.shipper = null; }
+    if (current === 'post-as-shipper' && post.step === 3) { post.step = 1; post.shipper = null; post.v = { drop: 'by', price: 'target', adv: 80, trucks: 1, balBy: 'Shipper' }; }
     S.closeDrawer(); S.show(current); render();
     document.title = `${S.section(current).querySelector('h1')?.textContent || 'Admin'} · Loadsmart Training`;
   }
