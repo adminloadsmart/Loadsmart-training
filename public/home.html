@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Home · Loadsmart Admin Console Training</title>
+<link rel="stylesheet" href="/css/app.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/config.js"></script>
+<script src="/js/ls.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/home.html">Load<span>smart</span> · Training</a>
+  <div class="who"><span id="who"></span><button id="out">Log out</button></div>
+</header>
+<main class="page">
+  <div class="page-head"><div><h1 id="hi">Welcome</h1><p id="role"></p></div></div>
+  <div class="tiles" id="tiles"></div>
+</main>
+<script>
+(async () => {
+  const p = await LS.guard();
+  if (!p) return;
+  const mods = LS.modulesFor(p);
+  // A member has one team: take them straight to it.
+  if (p.role !== 'super_admin' && mods.length === 1) return location.replace(mods[0].href);
+  document.getElementById('who').textContent = `${p.full_name} · ${LS.roleLabel(p)}`;
+  document.getElementById('hi').textContent = `Welcome, ${p.full_name.split(' ')[0]}`;
+  document.getElementById('role').textContent = 'Pick a module to open.';
+  document.getElementById('out').onclick = LS.logout;
+  const t = document.getElementById('tiles');
+  if (!mods.length) t.innerHTML = '<p class="muted">No module is set up for your team yet. Ask Super Admin.</p>';
+  for (const m of mods) {
+    const a = document.createElement('a');
+    a.className = 'tile'; a.href = m.href;
+    a.innerHTML = '<b></b><span></span>';
+    a.querySelector('b').textContent = m.label; a.querySelector('span').textContent = m.desc;
+    t.appendChild(a);
+  }
+})();
+</script>
+</body>
+</html>

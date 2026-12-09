@@ -1,5 +1,72 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Loadsmart Admin Console · Training</title>
-<style>body{font-family:system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;margin:0;background:#f6f7f9;color:#1d2430}main{text-align:center}h1{font-size:20px;margin:0 0 8px}p{color:#5b6472;margin:0}</style>
-</head><body><main><h1>Loadsmart Admin Console · Training</h1><p>Setting up. Login will appear here shortly.</p></main></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Log in · Loadsmart Admin Console Training</title>
+<link rel="stylesheet" href="/css/app.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/config.js"></script>
+<script src="/js/ls.js"></script>
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-side">
+    <div class="brand">Load<span>smart</span> · Admin Console</div>
+    <div>
+      <h2>Training environment</h2>
+      <p>Practise the console with your team on sample loads. Nothing here reaches real shippers, brokers or drivers.</p>
+      <div class="teams"><span>Approval</span><span>Placement</span><span>Tracking</span><span>Super Admin</span></div>
+    </div>
+    <p style="font-size:12px">Accounts are created by Super Admin.</p>
+  </aside>
+  <main class="auth-main">
+    <form class="auth-card" id="f" novalidate>
+      <h1>Log in</h1>
+      <p class="sub">Use the username and password Super Admin gave you.</p>
+      <div class="msg err" id="err" hidden></div>
+      <div class="field">
+        <label for="u">Username</label>
+        <input class="input" id="u" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+      </div>
+      <div class="field">
+        <label for="p">Password</label>
+        <input class="input" id="p" type="password" autocomplete="current-password" required>
+      </div>
+      <button class="btn" id="go" type="submit">Log in</button>
+      <p class="auth-foot">Forgot your password? Ask Super Admin to reset it.</p>
+    </form>
+  </main>
+</div>
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  const next = new URLSearchParams(location.search).get('next');
+  const safeNext = next && next.startsWith('/') && !next.startsWith('//') ? next : '/home.html';
+
+  // Already logged in → go on. First visit ever → setup.
+  const p = await LS.getProfile();
+  if (p && p.active) return location.replace(safeNext);
+  try {
+    const s = await fetch('/api/setup').then((r) => r.json());
+    if (s.needed) return location.replace('/setup.html');
+  } catch (e) { /* server not ready; still allow login attempt */ }
+
+  $('u').focus();
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    $('err').hidden = true;
+    if (!$('u').value.trim() || !$('p').value) { $('err').textContent = 'Enter your username and password.'; $('err').hidden = false; return; }
+    $('go').disabled = true; $('go').textContent = 'Logging in…';
+    try {
+      await LS.login($('u').value, $('p').value);
+      location.replace(safeNext);
+    } catch (err) {
+      $('err').textContent = err.message; $('err').hidden = false;
+      $('go').disabled = false; $('go').textContent = 'Log in';
+    }
+  });
+})();
+</script>
+</body>
+</html>

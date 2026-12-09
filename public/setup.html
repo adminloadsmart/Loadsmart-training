@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>First-time setup · Loadsmart Admin Console Training</title>
+<link rel="stylesheet" href="/css/app.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/config.js"></script>
+<script src="/js/ls.js"></script>
+</head>
+<body>
+<div class="auth">
+  <aside class="auth-side">
+    <div class="brand">Load<span>smart</span> · Admin Console</div>
+    <div>
+      <h2>First-time setup</h2>
+      <p>Create the first Super Admin. This page works only once. After that, Super Admin creates every other user from the Users screen.</p>
+    </div>
+    <p style="font-size:12px">Training environment</p>
+  </aside>
+  <main class="auth-main">
+    <form class="auth-card" id="f" novalidate>
+      <h1>Create Super Admin</h1>
+      <p class="sub">You will log in with this username and password.</p>
+      <div class="msg err" id="err" hidden></div>
+      <div class="msg info" id="checking">Checking…</div>
+      <div id="fields" hidden>
+        <div class="field"><label for="n">Full name</label><input class="input" id="n" autocomplete="name"></div>
+        <div class="field">
+          <label for="u">Username</label>
+          <input class="input" id="u" autocomplete="username" autocapitalize="none" spellcheck="false">
+          <span class="hint">3 to 30 lowercase letters, numbers, dot, dash or underscore</span>
+        </div>
+        <div class="field">
+          <label for="p">Password</label>
+          <input class="input" id="p" type="password" autocomplete="new-password">
+          <span class="hint">At least 8 characters</span>
+        </div>
+        <button class="btn" id="go" type="submit">Create Super Admin</button>
+      </div>
+    </form>
+  </main>
+</div>
+<script>
+(async () => {
+  const $ = (id) => document.getElementById(id);
+  const showErr = (m) => { $('err').textContent = m; $('err').hidden = false; };
+  try {
+    const r = await fetch('/api/setup'); const s = await r.json();
+    $('checking').hidden = true;
+    if (!r.ok) return showErr(s.error || 'Server is not ready yet.');
+    if (!s.needed) { $('checking').hidden = false; $('checking').innerHTML = 'Setup is already done. <a href="/">Go to log in</a>.'; return; }
+    $('fields').hidden = false; $('n').focus();
+  } catch (e) { $('checking').hidden = true; return showErr('Could not reach the server. Try again in a minute.'); }
+
+  $('u').addEventListener('input', () => { $('u').value = $('u').value.toLowerCase().replace(/\s/g, ''); });
+  $('f').addEventListener('submit', async (e) => {
+    e.preventDefault(); $('err').hidden = true;
+    $('go').disabled = true; $('go').textContent = 'Creating…';
+    try {
+      const body = { full_name: $('n').value, username: $('u').value, password: $('p').value };
+      const r = await fetch('/api/setup', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) });
+      const d = await r.json();
+      if (!r.ok) throw new Error(d.error || 'Setup failed.');
+      await LS.login(body.username, body.password);
+      location.replace('/admin/users.html');
+    } catch (err) {
+      showErr(err.message); $('go').disabled = false; $('go').textContent = 'Create Super Admin';
+    }
+  });
+})();
+</script>
+</body>
+</html>

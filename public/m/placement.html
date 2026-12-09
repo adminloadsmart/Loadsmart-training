@@ -1,0 +1,1626 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<script>document.documentElement.style.visibility="hidden"</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="/js/config.js"></script>
+<script src="/js/ls.js"></script>
+<script>LS.protect("placement")</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Placement · Loadsmart Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>:root{
+  color-scheme:light;
+  --f-scan:Poppins,Inter,system-ui,sans-serif;
+  --f-read:Inter,system-ui,-apple-system,sans-serif;
+  --f-mono:ui-monospace,'SF Mono',Menlo,Consolas,monospace;
+  --navy:#1E3A8A;--navy-mid:#16307A;--navy-ink:#0B1E4B;--navy-wash:#24409E;
+  --rail-text:#DCE6FA;--rail-item:#C4D3EB;--rail-group:#8FA7D6;--rail-meta:#A9BCDD;
+  --blue:#2563EB;--blue-lift:#2F6FEE;--blue-deep:#1D4FD8;
+  --orange:#F97316;--orange-lift:#FB923C;
+  --green-text:#15803D;--green-deep:#16A34A;--green-fill-top:#22A06B;
+  --red:#EF4444;--red-text:#B91C1C;--red-solid:#C81E1E;
+  --amber-text:#B45309;--teal-text:#0F766E;
+  --tint-blue:#EFF6FF;--tint-blue-soft:#DBEAFE;--tint-green:#F0FDF4;--tint-red:#FEF2F2;--tint-amber:#FFF7ED;--tint-teal:#CCFBF1;
+  --border-green:#BBF7D0;--border-red:#FECACA;--border-amber:#FED7AA;--border-teal:#99F6E4;
+  --ink:#111827;--mute:#5C6779;--faint:#64748B;
+  --line:#E8EDF4;--line-strong:#CBD5E1;--line-hover:#BFD3F5;
+  --bg:#F8FAFC;--surface:#FFFFFF;--surface-sunken:#F1F5F9;--surface-raised:#FBFCFE;--row-hover:#F6F9FF;
+  --sh:0 1px 2px rgba(17,24,39,.05),0 6px 20px -6px rgba(30,58,138,.08);
+  --r-c:11px;--r-clg:13px;--r-panel:15px;--r-card:18px;--r-pill:999px;
+  --ease:cubic-bezier(.2,.8,.2,1);
+  --t-hover:140ms;--t-control:200ms;--t-panel:340ms;
+  --z-table:10;--z-top:30;--z-rail:50;--z-scrim:55;--z-drawer:60;--z-toast:99;
+  --w-rail:248px;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{min-width:1200px}
+body{overflow-x:clip;background:var(--bg);color:var(--ink);font-family:var(--f-read);font-size:14px;line-height:1.55;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue-deep)}
+h1,h2,h3,h4{margin:0;font-family:var(--f-scan);line-height:1.2;letter-spacing:-.01em}
+.num,td.r,.amt{font-variant-numeric:tabular-nums}
+:focus-visible{outline:2.5px solid var(--blue);outline-offset:2px;border-radius:6px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* shell */
+.app{display:grid;grid-template-columns:var(--w-rail) minmax(0,1fr);min-height:100vh}
+.sb{background:linear-gradient(180deg,var(--navy-mid) 0%,var(--navy-ink) 90%);color:var(--rail-text);position:sticky;top:0;height:100vh;overflow-y:auto;display:flex;flex-direction:column;z-index:var(--z-rail)}
+.sb-logo{padding:22px 22px 12px}
+.sb-logo img{height:26px;filter:brightness(0) invert(1);display:block}
+.sb-grp{font-size:11px;font-weight:700;letter-spacing:.11em;text-transform:uppercase;color:var(--rail-group);padding:18px 24px 6px}
+.sb-nav{display:flex;flex-direction:column;gap:2px;padding:0 12px}
+.sb-it{text-decoration:none;display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:12px;color:var(--rail-item);font-size:14px;font-weight:500;border:0;background:none;text-align:left;width:100%}
+.sb-it svg{width:18px;height:18px;flex:none;opacity:.9}
+.sb-it[aria-disabled="true"]{cursor:default}
+.sb-it.on{background:linear-gradient(180deg,var(--blue-lift),var(--blue));color:#fff;box-shadow:0 8px 20px -10px rgba(37,99,235,.9)}
+.sb-it .cnt{margin-left:auto;font-size:11px;font-weight:700;background:rgba(255,255,255,.18);color:#fff;border-radius:var(--r-pill);padding:1px 8px}
+.sb-seat{margin:auto 12px 16px;padding:14px;border-radius:var(--r-panel);background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1)}
+.sb-seat .nm{font-family:var(--f-scan);font-weight:600;color:#fff;font-size:14px}
+.sb-seat .rl{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--rail-meta);margin-top:2px}
+.sb-seat label{display:block;font-size:11px;color:var(--rail-meta);margin:12px 0 6px;font-weight:600;letter-spacing:.04em}
+.sb-seat select{width:100%;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 10px;font-size:13px}
+.sb-seat select option{color:var(--ink)}
+
+.main{min-width:0;display:flex;flex-direction:column}
+.top{position:sticky;top:0;z-index:var(--z-top);background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:14px 28px;min-height:70px}
+.top .ttl h1{font-size:21px;font-weight:700}
+.top .ttl p{margin:2px 0 0;font-size:12.5px;color:var(--faint)}
+.top .sp{flex:1}
+.ico-btn{width:40px;height:40px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);display:inline-flex;align-items:center;justify-content:center;position:relative}
+.ico-btn svg{width:18px;height:18px}
+.ico-btn .dot{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;border-radius:9px;background:var(--red-solid);color:#fff;font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center;padding:0 4px}
+.av{width:38px;height:38px;border-radius:50%;background:linear-gradient(160deg,var(--navy),var(--blue));color:#fff;font-family:var(--f-scan);font-weight:700;font-size:13px;display:inline-flex;align-items:center;justify-content:center;flex:none}
+.av.sm{width:26px;height:26px;font-size:11px}
+.page{padding:24px 28px 64px;max-width:1520px;width:100%}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:9px 16px;border-radius:var(--r-c);font-weight:600;font-size:13.5px;min-height:38px;border:0;white-space:nowrap;transition:filter var(--t-control) var(--ease),background-color var(--t-hover) var(--ease),border-color var(--t-hover) var(--ease)}
+.btn svg{width:16px;height:16px;flex:none}
+.btn-pri{background:linear-gradient(180deg,var(--blue-lift),var(--blue));color:#fff;box-shadow:0 6px 16px -6px rgba(37,99,235,.55)}
+.btn-grn{background:linear-gradient(180deg,var(--green-fill-top),var(--green-deep));color:#fff;box-shadow:0 6px 16px -6px rgba(21,128,61,.45)}
+.btn-line{border:1.5px solid var(--line);background:var(--surface);color:var(--ink)}
+.btn-line:hover{border-color:var(--line-hover)}
+.btn-ghost{background:none;color:var(--mute);padding:9px 10px}
+.btn-ghost:hover{background:var(--surface-sunken);color:var(--ink)}
+.btn-dgr{background:var(--tint-red);color:var(--red-text);border:1.5px solid var(--border-red)}
+.btn-red{background:var(--red-solid);color:#fff}
+.btn:hover:not(:disabled){filter:brightness(1.04)}
+.btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
+.btn-sm{min-height:32px;padding:6px 12px;font-size:12.5px}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* cards */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-panel);box-shadow:var(--sh)}
+.card-h{display:flex;align-items:center;gap:12px;padding:16px 20px 0}
+.card-h h2,.card-h h3{font-size:15px;font-weight:600}
+.card-h .sp{flex:1}
+.card-b{padding:16px 20px 20px}
+
+/* pills */
+.pill{display:inline-flex;align-items:center;gap:6px;border-radius:var(--r-pill);padding:3px 10px;font-size:12px;font-weight:600;white-space:nowrap;border:1px solid transparent;line-height:1.4}
+.pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.pill.nodot::before{display:none}
+.p-blue{background:var(--tint-blue);color:var(--blue-deep);border-color:var(--tint-blue-soft)}
+.p-green{background:var(--tint-green);color:var(--green-text);border-color:var(--border-green)}
+.p-red{background:var(--tint-red);color:var(--red-text);border-color:var(--border-red)}
+.p-amber{background:var(--tint-amber);color:var(--amber-text);border-color:var(--border-amber)}
+.p-teal{background:#F0FDFA;color:var(--teal-text);border-color:var(--border-teal)}
+.p-grey{background:var(--surface-sunken);color:var(--mute);border-color:var(--line)}
+
+/* list page */
+.lay{display:grid;grid-template-columns:240px minmax(0,1fr);gap:20px;align-items:start}
+.views{padding:10px;position:sticky;top:94px}
+.vgrp{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--faint);padding:12px 10px 6px}
+.vit{display:flex;align-items:center;gap:10px;width:100%;padding:8px 10px;border-radius:10px;border:0;background:none;text-align:left;font-size:13.5px;font-weight:500;color:var(--ink)}
+.vit svg{width:16px;height:16px;flex:none}
+.vit:hover{background:var(--surface-sunken)}
+.vit.on{background:var(--tint-blue);color:var(--blue-deep);font-weight:600}
+.vit.sub{padding-left:26px;font-size:13px;color:var(--mute)}
+.vit.sub.on{color:var(--blue-deep)}
+.vit .c{margin-left:auto;font-size:11.5px;font-weight:700;color:var(--faint);font-variant-numeric:tabular-nums}
+.vit.on .c{color:var(--blue-deep)}
+.vsep{height:1px;background:var(--line);margin:8px 6px}
+
+.tbl-card{overflow:hidden}
+.tbl-head{display:flex;align-items:center;gap:14px;padding:16px 20px;flex-wrap:wrap;border-bottom:1px solid var(--line)}
+.tbl-head h2{font-size:16px;font-weight:600}
+.tbl-head .sub{color:var(--faint);font-size:13px}
+.tbl-head .sp{flex:1}
+.search{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:var(--r-c);padding:0 12px;min-height:38px;background:var(--surface);min-width:280px}
+.search svg{width:16px;height:16px;color:var(--faint);flex:none}
+.search input{border:0;outline:0;background:none;width:100%;font-size:13.5px;padding:8px 0}
+.search:focus-within{border-color:var(--blue);box-shadow:0 0 0 4px var(--tint-blue-soft)}
+.tbl-wrap{overflow-x:auto;position:relative}
+table{width:100%;border-collapse:collapse}
+thead th{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);text-align:left;padding:11px 14px;background:var(--surface-raised);box-shadow:0 1.5px 0 var(--line);white-space:nowrap}
+thead th.r{text-align:right}
+td{padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:middle;line-height:1.45}
+td.r{text-align:right;white-space:nowrap}
+td.nw{white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+tbody tr.click{cursor:pointer}
+tbody tr.click:hover td{background:var(--row-hover)}
+.b2{font-weight:600}
+.s2{font-size:12px;color:var(--faint)}
+.idc .b2{font-family:var(--f-scan);font-weight:600}
+.tbl-foot{padding:12px 20px;font-size:12.5px;color:var(--faint);border-top:1px solid var(--line);background:var(--surface-raised)}
+.empty{padding:56px 20px;text-align:center}
+.empty h3{font-size:16px;font-weight:600;margin-bottom:6px}
+.empty p{margin:0 auto;max-width:44ch;color:var(--faint)}
+.empty svg{width:44px;height:44px;color:var(--line-strong);margin-bottom:12px}
+
+/* detail */
+.crumb{display:inline-flex;align-items:center;gap:6px;color:var(--mute);font-weight:600;font-size:13px;text-decoration:none;margin-bottom:14px;background:none;border:0;padding:4px 0}
+.crumb svg{width:16px;height:16px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kv .k{background:var(--surface-raised);border:1px solid var(--line);border-radius:12px;padding:10px 12px;min-width:0}
+.kv .k .l{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.kv .k .v{font-weight:600;margin-top:3px;overflow-wrap:anywhere}
+.kv .k .v.mono{font-family:var(--f-mono);font-size:13px}
+.kv .k .v .s2{font-weight:500}
+.sub-h{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin:16px 0 4px}
+.tl{list-style:none;margin:14px 0 0;padding:0}
+.tl li{position:relative;padding:0 0 14px 24px}
+.tl li::before{content:"";position:absolute;left:5px;top:16px;bottom:0;width:2px;background:var(--line)}
+.tl li:last-child{padding-bottom:0}
+.tl li:last-child::before{display:none}
+.tl .dt{position:absolute;left:0;top:4px;width:12px;height:12px;border-radius:50%;background:var(--line-strong);box-shadow:0 0 0 3px var(--surface)}
+.tl .dt.ok{background:var(--green-deep)}
+.tl .dt.wait{background:#F59E0B}
+.tl .dt.bad{background:var(--red-solid)}
+.tl .dt.blue{background:var(--blue)}
+.tl .dt.teal{background:var(--teal-text)}
+.tl .t1{font-weight:600;font-size:13.5px}
+.tl .t2{font-size:12.5px;color:var(--faint)}
+.reason{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--tint-red);border:1px solid var(--border-red);color:var(--red-text);font-size:13px}
+.side-list{list-style:none;margin:0;padding:0}
+.side-list li{display:flex;gap:10px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.side-list li:last-child{border-bottom:0}
+.side-list .lbl{flex:1;min-width:0}
+.kvl{display:grid;grid-template-columns:auto 1fr;gap:9px 14px;font-size:13.5px}
+.kvl dt{color:var(--faint)}
+.kvl dd{margin:0;text-align:right;font-weight:600;overflow-wrap:anywhere}
+.call{padding:12px 0;border-bottom:1px solid var(--line)}
+.call:last-child{border-bottom:0}
+.call-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.call-h .sp{flex:1}
+.call p{margin:6px 0 0;font-size:13.5px;max-width:75ch}
+.seg-tabs{display:inline-flex;gap:4px;background:var(--surface-sunken);padding:4px;border-radius:var(--r-c)}
+.seg-tabs button{border:0;background:none;padding:6px 12px;border-radius:8px;font-size:12.5px;font-weight:600;color:var(--mute)}
+.seg-tabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(17,24,39,.08)}
+
+/* drawer + modal */
+.scrim{position:fixed;inset:0;background:rgba(11,30,75,.38);z-index:var(--z-scrim);opacity:0;pointer-events:none;transition:opacity var(--t-panel) var(--ease)}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;top:0;right:0;width:min(520px,100vw);height:100vh;background:var(--surface);z-index:var(--z-drawer);display:flex;flex-direction:column;box-shadow:-30px 0 70px -22px rgba(11,30,75,.4);transform:translateX(100%);transition:transform var(--t-panel) var(--ease);visibility:hidden}
+.drawer.on{transform:none;visibility:visible}
+.dr-h{display:flex;align-items:flex-start;gap:12px;padding:20px 22px;border-bottom:1px solid var(--line)}
+.dr-h h2{font-size:18px;font-weight:600}
+.dr-h p{margin:3px 0 0;color:var(--faint);font-size:13px}
+.dr-h .sp{flex:1}
+.dr-b{padding:20px 22px;overflow-y:auto;flex:1}
+.dr-f{padding:14px 22px;border-top:1px solid var(--line);display:flex;gap:10px;justify-content:flex-end;background:var(--surface-raised)}
+
+.fld{margin-top:16px}
+.fld:first-child{margin-top:0}
+.fld>label,.fld>.lab{display:flex;gap:4px;font-size:12.5px;font-weight:600;margin-bottom:7px}
+.req-star{color:var(--red-text)}
+.fld input[type=text],.fld input[type=date],.fld input[type=time],.fld input[type=number],.fld input[type=tel],.fld select,.fld textarea{width:100%;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--r-c);background:var(--surface);min-height:42px;font-size:14px;transition:border-color var(--t-hover) var(--ease),box-shadow var(--t-hover) var(--ease)}
+.fld textarea{min-height:84px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px var(--tint-blue-soft)}
+.fld .err-m{display:none;color:var(--red-text);font-size:12.5px;margin-top:6px;font-weight:500}
+.fld.err input,.fld.err select,.fld.err textarea{border-color:var(--red)}
+.fld.err .err-m{display:block}
+.fld .hint{font-size:12.5px;color:var(--faint);margin-top:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.row2 .fld{margin-top:16px}
+.radios{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px}
+.radios label{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:var(--r-c);padding:10px 12px;font-weight:600;font-size:13.5px;cursor:pointer;min-height:44px}
+.radios input{accent-color:var(--blue);width:16px;height:16px;margin:0}
+.radios label:has(input:checked){border-color:var(--blue);background:var(--tint-blue)}
+.sum{border:1px solid var(--line);border-radius:var(--r-clg);padding:4px 16px;background:var(--surface-raised)}
+.alert{display:flex;gap:10px;padding:12px 14px;border-radius:12px;font-size:13.5px;margin-bottom:14px}
+.alert svg{width:18px;height:18px;flex:none;margin-top:1px}
+.alert.amber{background:var(--tint-amber);border:1px solid var(--border-amber);color:#92400E}
+.alert.red{background:var(--tint-red);border:1px solid var(--border-red);color:var(--red-text)}
+.alert.blue{background:var(--tint-blue);border:1px solid var(--tint-blue-soft);color:var(--blue-deep)}
+.alert.green{background:var(--tint-green);border:1px solid var(--border-green);color:var(--green-text)}
+
+.pop{position:absolute;z-index:var(--z-drawer);background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:0 18px 50px -14px rgba(11,30,75,.35);width:260px;padding:6px;display:none}
+.pop.on{display:block}
+.pop .ph{font-size:11px;font-weight:700;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);padding:8px 10px 4px}
+.pop button{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;padding:9px 10px;border-radius:10px;text-align:left;font-size:13.5px;font-weight:500}
+.pop button svg{width:16px;height:16px;flex:none}
+.pop button:hover{background:var(--surface-sunken)}
+.pop button:disabled{color:var(--faint);cursor:default;background:none}
+.pop .sepl{height:1px;background:var(--line);margin:4px 6px}
+.pop button.dgr{color:var(--red-text)}
+
+.toast{position:fixed;left:50%;top:84px;transform:translate(-50%,-12px);background:#0F172A;color:#fff;border-radius:12px;padding:12px 14px 12px 16px;display:flex;align-items:center;gap:14px;z-index:var(--z-toast);opacity:0;visibility:hidden;transition:opacity var(--t-control) var(--ease),transform var(--t-control) var(--ease);box-shadow:0 18px 40px -12px rgba(0,0,0,.4);font-size:13.5px;max-width:calc(100vw - 32px)}
+.toast.on{opacity:1;visibility:visible;transform:translate(-50%,0)}
+.toast button{background:none;border:0;color:#93C5FD;font-weight:700;padding:4px 6px}
+
+@media (max-width:1360px){
+  .lay{grid-template-columns:1fr}
+  .views{position:static;display:flex;gap:6px;overflow-x:auto;padding:8px}
+  .views .vgrp,.views .vsep{display:none}
+  .views .vit,.views .vit.sub{width:auto;white-space:nowrap;padding:8px 12px;flex:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
+/* Placement additions. Same tokens as Payables; two new: truck plate. */
+:root{--plate:#FDE68A;--plate-line:#D9A400}
+
+/* queue action counts */
+.qk-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:20px}
+.qk{display:flex;flex-direction:column;align-items:flex-start;gap:4px;padding:14px 16px;text-align:left;border:1px solid var(--line);border-radius:var(--r-panel);background:var(--surface);box-shadow:var(--sh);transition:border-color var(--t-hover) var(--ease)}
+.qk:hover{border-color:var(--line-hover)}
+.qk.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--tint-blue-soft)}
+.qk .n{font-family:var(--f-scan);font-size:26px;font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;display:flex;align-items:center;gap:8px}
+.qk .n i{width:8px;height:8px;border-radius:50%;display:inline-block}
+.qk .t{font-size:12.5px;color:var(--mute);font-weight:500}
+.qk.red .n i{background:var(--red-solid)}.qk.blue .n i{background:var(--blue)}.qk.amber .n i{background:#F59E0B}.qk.grey .n i{background:var(--line-strong)}
+
+/* rows */
+tr.edge td:first-child{box-shadow:inset 3px 0 0 var(--red-solid)}
+.plate{display:inline-block;font-family:var(--f-mono);font-size:12.5px;font-weight:700;letter-spacing:.04em;background:var(--plate);border:1.5px solid var(--plate-line);color:var(--ink);border-radius:6px;padding:1px 7px;white-space:nowrap}
+.cd{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;border-radius:var(--r-pill);padding:2px 9px;white-space:nowrap;background:var(--surface-sunken);color:var(--mute);font-variant-numeric:tabular-nums}
+.cd svg{width:12px;height:12px}
+.cd.amb{background:var(--tint-amber);color:var(--amber-text)}
+.cd.red{background:var(--tint-red);color:var(--red-text)}
+.cd.off{background:none;color:var(--faint);padding-left:0}
+.rank{display:inline-flex;align-items:center;justify-content:center;min-width:30px;height:24px;border-radius:7px;font-size:12px;font-weight:700;font-family:var(--f-scan);border:1.5px solid var(--line-strong);color:var(--mute);font-variant-numeric:tabular-nums}
+.rank.p1{background:var(--navy-ink);border-color:var(--navy-ink);color:#fff}
+.mg{font-weight:700;font-variant-numeric:tabular-nums}
+.mg.g{color:var(--green-text)}.mg.a{color:var(--amber-text)}.mg.r{color:var(--red-text)}
+.tag-re{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--red-text);background:var(--tint-red);border:1px solid var(--border-red);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:1px}
+.who{display:inline-flex;align-items:center;gap:7px;font-size:13px;font-weight:600}
+.lnk{background:none;border:0;padding:0;color:var(--blue-deep);font-weight:600;font-size:inherit}
+.lnk:hover{text-decoration:underline}
+.ib{background:none;border:0;padding:2px;color:var(--faint);display:inline-flex;vertical-align:-3px;border-radius:6px}
+.ib:hover{color:var(--blue-deep);background:var(--tint-blue)}
+.ib svg{width:15px;height:15px}
+.chk{width:17px;height:17px;accent-color:var(--blue);margin:0}
+
+/* load header */
+.lh{padding:20px 22px}
+.lh-top{display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap}
+.lh-top h1{font-size:24px;font-weight:700;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.lh-top .meta{display:flex;flex-wrap:wrap;gap:4px 14px;margin-top:6px;color:var(--mute);font-size:13.5px}
+.lh-top .meta b{color:var(--ink);font-weight:600}
+.lh-top .sp{flex:1}
+.clocks{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.clk{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-radius:12px;padding:8px 12px;background:var(--surface-raised)}
+.clk .l{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.clk .v{font-weight:600;font-variant-numeric:tabular-nums}
+.req4{display:grid;grid-template-columns:1.2fr 1.2fr 1fr 1fr;gap:18px;margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}
+.req4 .l{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:4px}
+.req4 .v{font-weight:600;font-size:13.5px}
+.req4 .s2{margin-top:2px}
+
+/* stage bar (Pipedrive-style) */
+.stg{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:18px}
+.stg button{position:relative;border:0;text-align:left;padding:9px 12px 9px 14px;background:var(--surface-sunken);color:var(--mute);font-size:12.5px;min-height:54px;clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%,10px 50%)}
+.stg button:first-child{clip-path:polygon(0 0,calc(100% - 10px) 0,100% 50%,calc(100% - 10px) 100%,0 100%);border-radius:10px 0 0 10px}
+.stg button:last-child{clip-path:polygon(0 0,100% 0,100% 100%,0 100%,10px 50%);border-radius:0 10px 10px 0}
+.stg .n{display:block;font-weight:700;font-size:12.5px;color:inherit}
+.stg .s{display:block;font-size:11.5px;margin-top:1px;opacity:.9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stg .done{background:#DCFCE7;color:#14532D}
+.stg .cur{background:var(--blue);color:#fff}
+.stg .bad{background:#FEE2E2;color:var(--red-text)}
+.stg button:not(:disabled):hover{filter:brightness(.98)}
+.stg button:disabled{cursor:default}
+
+/* pricing strip */
+.strip{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.strip>div{padding:10px 14px;border-right:1px solid var(--line);background:var(--surface-raised)}
+.strip>div:last-child{border-right:0}
+.strip .l{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);display:flex;align-items:center;gap:4px}
+.strip .v{font-family:var(--f-scan);font-size:17px;font-weight:600;margin-top:2px;font-variant-numeric:tabular-nums}
+.strip .f{font-size:11.5px;color:var(--faint);margin-top:1px}
+
+/* page tabs */
+.ptabs{display:flex;gap:4px;border-bottom:1.5px solid var(--line);margin:22px 0 18px}
+.ptabs button{border:0;background:none;padding:10px 14px;font-weight:600;font-size:13.5px;color:var(--mute);border-bottom:2.5px solid transparent;margin-bottom:-1.5px;display:inline-flex;align-items:center;gap:8px}
+.ptabs button.on{color:var(--blue-deep);border-bottom-color:var(--blue)}
+.ptabs button:hover{color:var(--ink)}
+.ptabs .c{font-size:11px;font-weight:700;background:var(--surface-sunken);color:var(--mute);border-radius:var(--r-pill);padding:1px 7px}
+.g2{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:20px;align-items:start}
+
+/* send bar */
+.sendbar{display:flex;align-items:center;gap:18px;flex-wrap:wrap;padding:14px 20px;border-top:1.5px solid var(--line-hover);background:#F5F9FF}
+.sendbar .grp .l{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)}
+.sendbar .grp .v{font-weight:600;font-variant-numeric:tabular-nums}
+.sendbar input{width:130px;padding:8px 10px;border:1.5px solid var(--line-strong);border-radius:10px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;background:var(--surface)}
+.sendbar input:focus{outline:0;border-color:var(--blue);box-shadow:0 0 0 4px var(--tint-blue-soft)}
+.sendbar .sp{flex:1}
+
+/* WhatsApp preview */
+.wa{background:#EEF5EE;border-radius:12px;padding:14px}
+.wa .wh{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:8px}
+.wa .bub{background:#fff;border-radius:4px 12px 12px 12px;padding:10px 12px;font-size:13.5px;box-shadow:0 1px 1px rgba(0,0,0,.06);max-width:360px}
+.wa .bub p{margin:0 0 4px}
+.wa .bts{display:flex;gap:6px;margin-top:6px;max-width:360px}
+.wa .bts span{flex:1;text-align:center;background:#fff;border-radius:8px;padding:7px;font-size:13px;font-weight:600;color:#0B7A5A;box-shadow:0 1px 1px rgba(0,0,0,.06)}
+
+/* verification */
+.vgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vc{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--surface-raised)}
+.vc .l{font-size:11px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--faint);display:flex;align-items:center;gap:6px}
+.vc .l i{width:7px;height:7px;border-radius:50%;background:var(--green-deep)}
+.vc.bad .l i{background:var(--red-solid)}
+.vc.wait .l i{background:var(--line-strong)}
+.vc .v{font-weight:600;font-size:13px;margin-top:2px}
+.src{font-size:11.5px;color:var(--teal-text);font-weight:600;margin-top:8px;display:flex;align-items:center;gap:5px}
+.src svg{width:13px;height:13px}
+.src.hand{color:var(--amber-text)}
+.ck{list-style:none;margin:0;padding:0}
+.ck li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+.ck li:last-child{border-bottom:0}
+.ck li svg{width:18px;height:18px;flex:none}
+.ck li.y svg{color:var(--green-deep)}
+.ck li.n svg{color:var(--line-strong)}
+.ck li.n{color:var(--mute)}
+
+/* memo paper */
+.memo{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.memo .mh{display:flex;align-items:center;gap:10px;padding:12px 16px;background:var(--surface-raised);border-bottom:1px solid var(--line)}
+.memo dl{display:grid;grid-template-columns:170px 1fr;margin:0}
+.memo dt,.memo dd{padding:9px 16px;border-bottom:1px solid var(--line);margin:0;font-size:13.5px}
+.memo dt{color:var(--faint)}
+.memo dd{font-weight:600}
+.memo dl>*:nth-last-child(-n+2){border-bottom:0}
+
+/* thread */
+.thr{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px}
+.thr.me{background:var(--surface-raised)}
+.thr.sh{border-color:var(--border-amber);background:#FFFBF5}
+.thr-h{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.thr-h .sp{flex:1}
+.thr .big{font-family:var(--f-scan);font-size:18px;font-weight:600;font-variant-numeric:tabular-nums}
+
+/* alerts drawer */
+.al{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.al:last-child{border-bottom:0}
+.al .ad{width:9px;height:9px;border-radius:50%;margin-top:6px;flex:none}
+.al .ad.r{background:var(--red-solid)}.al .ad.b{background:var(--blue)}.al .ad.a{background:#F59E0B}.al .ad.g{background:var(--line-strong)}
+.al .lbl{flex:1;min-width:0}
+.pick{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1.5px solid var(--line);border-radius:var(--r-c);margin-top:8px;cursor:pointer}
+.pick:has(input:checked){border-color:var(--blue);background:var(--tint-blue)}
+.pick input{accent-color:var(--blue);width:16px;height:16px;margin:0}
+.pick .lbl{flex:1;min-width:0}
+.pick.off{opacity:.55;cursor:default}
+.demo{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);padding:8px 10px 4px}
+
+/* queue tabs and filter chips */
+.qtop{padding:6px 20px 0;border-bottom:1px solid var(--line)}
+.qtop .ptabs{border-bottom:0}
+.chips{display:flex;gap:6px;flex-wrap:wrap;padding:10px 0 14px}
+.chip{display:inline-flex;align-items:center;gap:7px;border:1.5px solid var(--line);background:var(--surface);border-radius:var(--r-pill);padding:5px 12px;font-size:13px;font-weight:600;color:var(--mute)}
+.chip span{font-size:11.5px;font-weight:700;color:var(--faint);font-variant-numeric:tabular-nums}
+.chip:hover{border-color:var(--line-hover)}
+.chip.on{background:var(--tint-blue);border-color:var(--blue);color:var(--blue-deep)}
+.chip.on span{color:var(--blue-deep)}
+td.lane{min-width:180px}
+.qtbl td,.qtbl thead th{padding-left:12px;padding-right:12px}
+.wa .bub p.gp{height:6px;margin:0}
+.wa .hdoc{display:flex;gap:10px;align-items:center;background:#F3F5F8;border-radius:8px;padding:8px 10px;margin:0 0 8px}
+.wa .hdoc .pdf{flex:none;width:28px;height:34px;border-radius:4px;background:#C8372D;color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center}
+.wa .hdoc b{display:block;font-size:12.5px}
+.wa .hdoc small{display:block;font-size:11px;color:var(--mute)}
+.wa .bts{flex-wrap:wrap}
+</style></head>
+<body>
+<div class="app"><aside class="sb" id="sb" aria-label="Main navigation"></aside>
+<div class="main"><header class="top" id="top"></header><main class="page" id="page"></main></div></div>
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="dr-t"></aside>
+<div class="pop" id="pop" role="menu"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>{
+const LOGO = "data:image/png;base64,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";
+/* Demo data. "Now" is fixed at 7 Dec 2026, 2:00 pm so clocks stay stable.
+   Every time is minutes from now (negative = past). All names are invented. */
+const NOW = new Date(2026, 11, 7, 14, 0, 0);
+const SET = {margin: 0.05, floor: -0.05};
+
+const MEMBERS = [
+  {id:'rohit', name:'Rohit Verma', ini:'RV', role:'Placement'},
+  {id:'pooja', name:'Pooja Sandhu', ini:'PS', role:'Placement'},
+  {id:'karan', name:'Karan Mehta', ini:'KM', role:'Placement'},
+  {id:'super', name:'Harleen Kaur', ini:'HK', role:'Super Admin'}
+];
+
+const TSALES = {
+  bal:{name:'Baljeet Singh', phone:'98140 55120', role:'Trucker sales, Punjab'},
+  ama:{name:'Aman Rathore', phone:'99280 31744', role:'Trucker sales, Rajasthan'},
+  vik:{name:'Vikram Yadav', phone:'98113 60218', role:'Trucker sales, NCR'}
+};
+
+const BROKERS = {
+  mfp:{name:'Meridian Freight Partners', person:'Neel Sharma', phone:'98765 01221', city:'Ludhiana', lanes:['Punjab to Rajasthan','Punjab to Maharashtra'], types:['Closed body 24 ft','Open body 22 ft'], rating:4.6, placed:23, opted:true, ts:'bal', adv:90, rej90:0, delay:'25 min', since:'Mar 2025', note:'Reliable on Rajpura gate loads; prefers advance same day.'},
+  nlr:{name:'Northline Roadways', person:'Arjun Mehra', phone:'98140 01014', city:'Rajpura', lanes:['Punjab to Rajasthan','Punjab to Delhi NCR'], types:['Closed body 24 ft','Multi-axle 32 ft'], rating:4.4, placed:17, opted:true, ts:'bal', adv:90, rej90:1, delay:'40 min', since:'Jun 2025', note:'Owns 14 trucks, brokers the rest.'},
+  rtd:{name:'Relay Transport Desk', person:'Ritika Shah', phone:'97802 65288', city:'Mohali', lanes:['Punjab to Rajasthan','Himachal to Punjab'], types:['Closed body 24 ft','Closed body 20 ft'], rating:4.1, placed:9, opted:true, ts:'bal', adv:85, rej90:2, delay:'1 h 10 min', since:'Aug 2025', note:'Two memo rejections in October over driver changes.'},
+  kav:{name:'Kaveri Carriers', person:'Suresh Kaveri', phone:'98761 50128', city:'Jaipur', lanes:['Rajasthan to Punjab'], types:['Closed body 24 ft'], rating:3.9, placed:4, opted:false, ts:'ama', adv:90, rej90:0, delay:'55 min', since:'Oct 2025', note:'Not opted in on WhatsApp. Call only.'},
+  grw:{name:'Gill Roadways', person:'Harjit Singh', phone:'98722 41630', city:'Ludhiana', lanes:['Punjab to Maharashtra','Punjab to West Bengal'], types:['Multi-axle 32 ft','Closed body 24 ft'], rating:4.7, placed:31, opted:true, ts:'bal', adv:90, rej90:0, delay:'20 min', since:'Jan 2025', note:'Strong on long haul; quotes fast.'},
+  sht:{name:'Shivalik Haulers', person:'Manpreet Bains', phone:'99150 77231', city:'Baddi', lanes:['Himachal to Punjab','Himachal to Uttar Pradesh'], types:['Open body 22 ft','Closed body 20 ft'], rating:4.3, placed:12, opted:true, ts:'bal', adv:90, rej90:0, delay:'35 min', since:'May 2025', note:''},
+  arv:{name:'Aravali Logistics', person:'Deepak Choudhary', phone:'98290 14402', city:'Kotputli', lanes:['Rajasthan to Delhi NCR','Rajasthan to Gujarat'], types:['Open body 22 ft','Multi-axle 32 ft'], rating:4.2, placed:15, opted:true, ts:'ama', adv:90, rej90:1, delay:'30 min', since:'Apr 2025', note:''},
+  dvr:{name:'Doaba Vahan Seva', person:'Kulwinder Sidhu', phone:'98154 22870', city:'Jalandhar', lanes:['Punjab to Maharashtra','Punjab to Gujarat'], types:['Multi-axle 32 ft','Closed body 24 ft'], rating:4.0, placed:7, opted:true, ts:'bal', adv:85, rej90:0, delay:'50 min', since:'Sep 2025', note:''},
+  yam:{name:'Yamuna Fleet Co', person:'Sandeep Malik', phone:'98100 63371', city:'Sonipat', lanes:['Haryana to Gujarat','Delhi NCR to Rajasthan'], types:['Closed body 24 ft','Open body 22 ft'], rating:4.5, placed:19, opted:true, ts:'vik', adv:90, rej90:0, delay:'15 min', since:'Feb 2025', note:''},
+  bha:{name:'Bharat Cargo Links', person:'Imran Qureshi', phone:'97170 44910', city:'Gurugram', lanes:['Delhi NCR to Rajasthan','Haryana to Uttar Pradesh'], types:['Multi-axle 32 ft','Closed body 24 ft'], rating:3.8, placed:3, opted:true, ts:'vik', adv:80, rej90:3, delay:'1 h 30 min', since:'Nov 2025', note:'New. Three memo rejections; check truck before picking.'}
+};
+
+const VAHAN_OK = {rc:'Owner on RC matches broker', fit:'Valid till Aug 2027', ins:'Valid till Mar 2027', pucc:'Valid till Feb 2027', np:'Valid till Jan 2028', tax:'Paid till Mar 2027'};
+const truck = (no, opts) => Object.assign({no, owner:'', vahan:'cleared', fetched:-30, checks:Object.assign({}, VAHAN_OK)}, opts||{});
+
+function addr(door, area, city, state, pin){ return {door, area, city, state, pin}; }
+function bid(rate, at, src, by){ return {rate, at, src:src||'WA', by:by||null}; }
+
+/* b(): one broker row on a load */
+function b(id, o){ return Object.assign({id, sent:'read', readAt:-150, bids:[], locked:false, kept:false, truck:null, lastCall:null}, o||{}); }
+
+let LOADS = [
+  {id:'LD-260416', ref:'PO 88214', shipper:'Copperleaf Packaging', contact:{name:'Neha Arora', phone:'98880 23119', role:'Dispatch'},
+   ssales:{name:'Tarun Bedi', phone:'98150 77420'}, customer:'Kavera Polymers',
+   from:addr('Plot 31, Gate 1','Focal Point Industrial Area','Rajpura','Punjab','140401'),
+   to:addr('Shed 23, Warehouse Block B','Sitapura Industrial Area','Jaipur','Rajasthan','302022'),
+   km:520, ttype:'Closed body 24 ft', tons:16, goods:'Corrugated boxes', pack:'Bundles, 640', odc:false, note:'Gate closes at 8 pm. Driver must carry tarpaulin.',
+   pricing:'expected', sprice:41000, adv:50, balBy:'Shipper', credit:3,
+   posted:-170, postedBy:'Shipper app', report:240, owner:'rohit', status:'collecting', mincut:500,
+   brokers:[
+     b('mfp',{readAt:-140, bids:[bid(39800,-130),bid(38900,-95),bid(38200,-62)], truck:truck('RJ14 GC 5521',{owner:'Meridian Freight Partners'}), lastCall:{out:'Rate agreed', at:-40, by:'rohit', note:'Will hold the truck till 4 pm. Driver Ramesh from Jaipur.'}}),
+     b('nlr',{readAt:-120, bids:[bid(40500,-118),bid(39100,-70)], truck:null}),
+     b('rtd',{readAt:-110, bids:[bid(40300,-100)], truck:truck('PB11 CK 4471',{owner:'Relay Transport Desk'})}),
+     b('kav',{sent:'notopted', readAt:null}),
+     b('dvr',{sent:'unread', readAt:null})
+   ],
+   own:[{name:'Kaveri Transport', rate:40700, truck:'PB11 AB 4321', at:-90},{name:'Shree Balaji Roadways', rate:42100, truck:'RJ14 ZT 2011', at:-80}],
+   offers:[], driver:null, memo:null, calls:[
+     {who:'Broker', party:'mfp', out:'Rate agreed', rate:38200, at:-40, by:'rohit', note:'Will hold the truck till 4 pm. Driver Ramesh from Jaipur.'},
+     {who:'Broker', party:'nlr', out:'No answer', at:-35, by:'rohit', note:''}],
+   events:[]},
+
+  {id:'LD-260419', ref:'Dispatch 4471', shipper:'Pinecrest Textiles', contact:{name:'Gaurav Kohli', phone:'98720 11845', role:'Logistics head'},
+   ssales:{name:'Tarun Bedi', phone:'98150 77420'}, customer:'Lotus Garments',
+   from:addr('Khasra 118','Industrial Area Phase 2','Baddi','Himachal Pradesh','173205'),
+   to:addr('Gali 4, Plot 77','Focal Point','Ludhiana','Punjab','141010'),
+   km:110, ttype:'Closed body 20 ft', tons:9, goods:'Cotton yarn', pack:'Bags, 360', odc:false, note:'',
+   pricing:'expected', sprice:24500, adv:60, balBy:'Shipper', credit:7,
+   posted:-240, postedBy:'Shipper app', report:310, owner:'rohit', status:'withshipper', mincut:500,
+   brokers:[
+     b('sht',{bids:[bid(23800,-200),bid(22900,-150)], truck:truck('HP12 F 7781',{owner:'Shivalik Haulers'})}),
+     b('rtd',{bids:[bid(23600,-190)], truck:null}),
+     b('nlr',{bids:[bid(24900,-185)], truck:null})
+   ],
+   own:[{name:'Doon Valley Movers', rate:24200, truck:'HP12 D 1190', at:-120}],
+   offers:[{v:1, price:24000, broker:'sht', rate:22900, truck:'HP12 F 7781', sent:-38, delivered:-38, read:-31, status:'sent'}],
+   driver:null, memo:null, calls:[], events:[]},
+
+  {id:'LD-260415', ref:'SO-30981', shipper:'Riverbend Supplies', contact:{name:'Simran Gill', phone:'98551 32014', role:'Purchase'},
+   ssales:{name:'Ishaan Puri', phone:'98886 19077'}, customer:'Deccan Hardware Mart',
+   from:addr('Plot 9, Sector 3','Focal Point Extension','Ludhiana','Punjab','141010'),
+   to:addr('Gat No. 412','Chakan MIDC Phase 2','Pune','Maharashtra','410501'),
+   km:1610, ttype:'Closed body 24 ft', tons:16, goods:'Hardware fittings', pack:'Pallets, 18', odc:false, note:'',
+   pricing:'expected', sprice:72000, adv:40, balBy:'Consignee', credit:3,
+   posted:-300, postedBy:'Approval team (in shipper account)', report:270, owner:'rohit', status:'negotiating', mincut:500,
+   brokers:[
+     b('grw',{bids:[bid(69500,-260),bid(67400,-200)], truck:truck('PB10 HX 2208',{owner:'Gill Roadways'})}),
+     b('dvr',{bids:[bid(68900,-240)], truck:truck('PB08 EZ 6620',{owner:'Doaba Vahan Seva'})}),
+     b('mfp',{bids:[bid(70100,-230)]})
+   ],
+   own:[],
+   offers:[{v:1, price:70800, broker:'grw', rate:67400, truck:'PB10 HX 2208', sent:-70, delivered:-70, read:-66, status:'negotiate', asked:69000}],
+   driver:null, memo:null, calls:[], events:[]},
+
+  {id:'LD-260418', ref:'Crescent 2281', shipper:'Crescent Papers', contact:{name:'Vivek Saini', phone:'98290 43106', role:'Dispatch'},
+   ssales:{name:'Mehak Arora', phone:'98290 77214'}, customer:'Indus Print House',
+   from:addr('E-41','RIICO Industrial Area','Kotputli','Rajasthan','303108'),
+   to:addr('Plot 56','Okhla Industrial Area Phase 1','New Delhi','Delhi','110020'),
+   km:180, ttype:'Open body 22 ft', tons:12, goods:'Kraft paper reels', pack:'Reels, 24', odc:false, note:'',
+   pricing:'expected', sprice:22000, adv:50, balBy:'Shipper', credit:3,
+   posted:-280, postedBy:'Shipper app', report:150, owner:'rohit', status:'memoexpired', mincut:500,
+   brokers:[
+     b('arv',{bids:[bid(21200,-250),bid(20600,-210)], truck:truck('RJ32 GA 1187',{owner:'Aravali Logistics'})}),
+     b('yam',{bids:[bid(21500,-240)]})
+   ],
+   own:[],
+   offers:[{v:1, price:21700, broker:'arv', rate:20600, truck:'RJ32 GA 1187', sent:-190, delivered:-190, read:-185, status:'accepted', via:'WhatsApp'}],
+   driver:{name:'Mukesh Gurjar', mobile:'96102 33871', dl:'RJ3220190004417', dob:'1988-04-12', sarathi:'ok', klass:'HGMV', valid:'Mar 2031', fits:true, from:'Broker form', photos:true},
+   memo:{v:1, sent:-75, delivered:-75, read:-70, expires:-15, status:'expired', reminder:-35},
+   calls:[], events:[]},
+
+  {id:'LD-260430', ref:'MPM-7720', shipper:'Malwa Paper Mills', contact:{name:'Ankit Jain', phone:'98140 66231', role:'Plant logistics'},
+   ssales:{name:'Ishaan Puri', phone:'98886 19077'}, customer:'Ganga Stationers',
+   from:addr('Khasra 55','Industrial Area','Baddi','Himachal Pradesh','173205'),
+   to:addr('C-12','Panki Industrial Area Site 2','Kanpur','Uttar Pradesh','208022'),
+   km:780, ttype:'Closed body 24 ft', tons:15, goods:'Writing paper', pack:'Cartons, 900', odc:false, note:'',
+   pricing:'expected', sprice:41000, adv:50, balBy:'Shipper', credit:3,
+   posted:-210, postedBy:'Shipper app', report:330, owner:'rohit', status:'floor', mincut:500,
+   brokers:[
+     b('sht',{bids:[bid(40200,-190),bid(38800,-150)], truck:truck('HP12 G 3307',{owner:'Shivalik Haulers'})}),
+     b('bha',{bids:[bid(39900,-180)]})
+   ],
+   own:[],
+   offers:[{v:1, price:40700, broker:'sht', rate:38800, truck:'HP12 G 3307', sent:-120, delivered:-120, read:-110, status:'negotiate', asked:36500}],
+   floorReq:{price:36500, rate:38800, note:'Shipper firm at 36,500 on call. Lane has backhaul for Shivalik; worth taking to keep the account.', by:'rohit', at:-50, status:'pending', src:'ask'},
+   driver:null, memo:null, calls:[], events:[]},
+
+  {id:'LD-260414', ref:'HM-55102', shipper:'Horizon Metals', contact:{name:'Rajat Goyal', phone:'98960 50128', role:'Dispatch'},
+   ssales:{name:'Mehak Arora', phone:'98290 77214'}, customer:'Saurashtra Steel Traders',
+   from:addr('Plot 3, HSIIDC','Industrial Growth Centre','Hisar','Haryana','125005'),
+   to:addr('Survey 211, Block C','Changodar GIDC','Ahmedabad','Gujarat','382213'),
+   km:890, ttype:'Multi-axle 32 ft', tons:24, goods:'MS steel tubes', pack:'Bundles, 48', odc:false, note:'',
+   pricing:'expected', sprice:65000, adv:50, balBy:'Shipper', credit:3,
+   posted:-330, postedBy:'Shipper app', report:400, owner:'rohit', status:'truckdriver', mincut:500,
+   brokers:[
+     b('yam',{bids:[bid(62500,-300),bid(61100,-260)], truck:truck('HR55 AK 9012',{owner:'Yamuna Fleet Co'})}),
+     b('dvr',{bids:[bid(62800,-280)]})
+   ],
+   own:[],
+   offers:[{v:1, price:64200, broker:'yam', rate:61100, truck:'HR55 AK 9012', sent:-100, delivered:-100, read:-92, status:'accepted', via:'App'}],
+   driverAsk:-60, driver:null, memo:null, calls:[], events:[]},
+
+  {id:'LD-260412', ref:'ASW-1092', shipper:'Aster Steel Works', contact:{name:'Pritam Sohal', phone:'98159 30041', role:'Dispatch'},
+   ssales:{name:'Tarun Bedi', phone:'98150 77420'}, customer:'Eastern Fabricators',
+   from:addr('B-27','Focal Point Phase 8','Ludhiana','Punjab','141010'),
+   to:addr('12/1 Taratala Road','Garden Reach','Kolkata','West Bengal','700088'),
+   km:1720, ttype:'Multi-axle 32 ft', tons:25, goods:'MS steel pipes', pack:'Bundles, 40', odc:false, note:'',
+   pricing:'expected', sprice:75000, adv:50, balBy:'Shipper', credit:3,
+   posted:-360, postedBy:'Shipper app', report:150, owner:'rohit', status:'memosent', mincut:500,
+   brokers:[
+     b('grw',{bids:[bid(70900,-320),bid(68200,-280)], truck:truck('PB10 KL 7714',{owner:'Gill Roadways'})}),
+     b('dvr',{bids:[bid(69900,-300)]})
+   ],
+   own:[],
+   offers:[{v:1, price:71600, broker:'grw', rate:68200, truck:'PB10 KL 7714', sent:-150, delivered:-150, read:-145, status:'accepted', via:'WhatsApp'}],
+   driver:{name:'Baljinder Singh', mobile:'98143 77021', dl:'PB1020150098812', dob:'1984-09-02', sarathi:'ok', klass:'HTV', valid:'Sep 2029', fits:true, from:'Broker form', photos:true},
+   memo:{v:1, sent:-28, delivered:-28, read:-20, expires:32, status:'sent', reminder:12},
+   calls:[], events:[]},
+
+  {id:'LD-260421', ref:'SB-2207', shipper:'Sundram Buildwell', contact:{name:'Kunal Sood', phone:'98728 12330', role:'Stores'},
+   ssales:{name:'Ishaan Puri', phone:'98886 19077'}, customer:'Sundram Site, Manesar',
+   from:addr('Plot 14','Industrial Area Phase 7','Mohali','Punjab','160055'),
+   to:addr('Plot 233, Sector 8','IMT Manesar','Gurugram','Haryana','122051'),
+   km:300, ttype:'Open body 22 ft', tons:10, goods:'Tiles', pack:'Pallets, 20', odc:false, note:'Fragile. No double stacking.',
+   pricing:'expected', sprice:19500, adv:50, balBy:'Shipper', credit:3,
+   posted:-12, postedBy:'Shipper app', report:190, owner:null, status:'tosend', mincut:500,
+   brokers:[b('nlr',{sent:'none'}), b('yam',{sent:'none'}), b('bha',{sent:'none'}), b('kav',{sent:'notopted'})],
+   own:[], offers:[], driver:null, memo:null, calls:[], events:[]},
+
+  {id:'LD-260424', ref:'', shipper:'Copperleaf Packaging', contact:{name:'Neha Arora', phone:'98880 23119', role:'Dispatch'},
+   ssales:{name:'Tarun Bedi', phone:'98150 77420'}, customer:'Om Sai Traders',
+   from:addr('Plot 66, Gate 1','Focal Point Industrial Area','Rajpura','Punjab','140401'),
+   to:addr('Shed 18, Block B','Sitapura Industrial Area','Jaipur','Rajasthan','302022'),
+   km:530, ttype:'Closed body 24 ft', tons:12, goods:'Hardware fittings', pack:'Pallets, 14', odc:false, note:'',
+   pricing:'quotes', sprice:null, adv:50, balBy:'Shipper', credit:30,
+   posted:-26, postedBy:'Shipper app', report:560, owner:null, status:'tosend', mincut:500,
+   brokers:[b('mfp',{sent:'none'}), b('nlr',{sent:'none'}), b('rtd',{sent:'none'})],
+   own:[{name:'Kaveri Transport', rate:40700, truck:'PB11 AB 4321', at:-8}], offers:[], driver:null, memo:null, calls:[], events:[]},
+
+  {id:'LD-260427', ref:'GT-118', shipper:'Glowtex Fabrics', contact:{name:'Aarti Mehta', phone:'98250 61177', role:'Dispatch'},
+   ssales:{name:'Mehak Arora', phone:'98290 77214'}, customer:'Malwa Retail',
+   from:addr('Plot 402','Sachin GIDC','Surat','Gujarat','394230'),
+   to:addr('17, Sector E','Sanwer Road Industrial Area','Indore','Madhya Pradesh','452015'),
+   km:440, ttype:'Container 32 ft', tons:14, goods:'Fabric rolls', pack:'Rolls, 220', odc:false, note:'',
+   pricing:'expected', sprice:33000, adv:50, balBy:'Shipper', credit:3,
+   posted:-55, postedBy:'Shipper app', report:620, owner:'pooja', status:'nomatch', mincut:500,
+   brokers:[], own:[], offers:[], driver:null, memo:null, calls:[], events:[]},
+
+  {id:'LD-260422', ref:'PT-5531', shipper:'Pinecrest Textiles', contact:{name:'Gaurav Kohli', phone:'98720 11845', role:'Logistics head'},
+   ssales:{name:'Tarun Bedi', phone:'98150 77420'}, customer:'Lotus Garments',
+   from:addr('Khasra 118','Industrial Area Phase 2','Baddi','Himachal Pradesh','173205'),
+   to:addr('Plot 9','Phase 1 Industrial Area','Panchkula','Haryana','134113'),
+   km:70, ttype:'Closed body 20 ft', tons:8, goods:'Cotton yarn', pack:'Bags, 320', odc:false, note:'',
+   pricing:'expected', sprice:14500, adv:60, balBy:'Shipper', credit:7,
+   posted:-420, postedBy:'Shipper app', report:205, owner:'rohit', status:'tosend', mincut:500,
+   recreated:{reason:'Truck broke down before loading', broker:'Relay Transport Desk', at:-25},
+   brokers:[b('sht',{sent:'none'}), b('rtd',{sent:'none'}), b('nlr',{sent:'none'})],
+   own:[], offers:[], driver:null, memo:null, calls:[], events:[]},
+
+  {id:'LD-260425', ref:'MM-7781', shipper:'Malwa Paper Mills', contact:{name:'Ankit Jain', phone:'98140 66231', role:'Plant logistics'},
+   ssales:{name:'Ishaan Puri', phone:'98886 19077'}, customer:'Paper House',
+   from:addr('Khasra 55','Industrial Area','Baddi','Himachal Pradesh','173205'),
+   to:addr('Plot 18','Sector 37','Gurugram','Haryana','122001'),
+   km:290, ttype:'Closed body 24 ft', tons:14, goods:'Writing paper', pack:'Cartons, 820', odc:false, note:'',
+   pricing:'expected', sprice:23500, adv:50, balBy:'Shipper', credit:3,
+   posted:-190, postedBy:'Shipper app', report:225, owner:'pooja', status:'collecting', mincut:500,
+   brokers:[b('sht',{bids:[bid(22600,-150)]}), b('yam',{bids:[bid(22100,-120)], truck:truck('HR38 AB 1180',{owner:'Yamuna Fleet Co', vahan:'fail', fail:'PUCC expired 2 Dec'})}), b('bha',{sent:'unread', readAt:null})],
+   own:[], offers:[], driver:null, memo:null, calls:[], events:[]},
+
+  {id:'LD-260431', ref:'HM-55140', shipper:'Horizon Metals', contact:{name:'Rajat Goyal', phone:'98960 50128', role:'Dispatch'},
+   ssales:{name:'Mehak Arora', phone:'98290 77214'}, customer:'Konkan Steel',
+   from:addr('Plot 3, HSIIDC','Industrial Growth Centre','Hisar','Haryana','125005'),
+   to:addr('MIDC Plot A-14','Taloja','Navi Mumbai','Maharashtra','410208'),
+   km:1440, ttype:'Multi-axle 32 ft', tons:25, goods:'MS steel tubes', pack:'Bundles, 50', odc:false, note:'',
+   pricing:'expected', sprice:88000, adv:50, balBy:'Shipper', credit:3,
+   posted:-260, postedBy:'Shipper app', report:480, owner:'karan', status:'withshipper', mincut:500,
+   brokers:[b('grw',{bids:[bid(84100,-220)], truck:truck('PB10 GH 9031',{owner:'Gill Roadways'})}), b('yam',{bids:[bid(85000,-210)]})],
+   own:[], offers:[{v:1, price:87500, broker:'grw', rate:84100, truck:'PB10 GH 9031', sent:-45, delivered:-45, read:null, status:'sent'}],
+   driver:null, memo:null, calls:[], events:[]},
+
+  {id:'LD-260408', ref:'ASW-1088', shipper:'Aster Steel Works', contact:{name:'Pritam Sohal', phone:'98159 30041', role:'Dispatch'},
+   ssales:{name:'Tarun Bedi', phone:'98150 77420'}, customer:'Eastern Fabricators',
+   from:addr('B-27','Focal Point Phase 8','Ludhiana','Punjab','141010'),
+   to:addr('Plot 7','Bawana Industrial Area','New Delhi','Delhi','110039'),
+   km:320, ttype:'Multi-axle 32 ft', tons:24, goods:'MS steel pipes', pack:'Bundles, 38', odc:false, note:'',
+   pricing:'expected', sprice:31000, adv:50, balBy:'Shipper', credit:3,
+   posted:-600, postedBy:'Shipper app', report:-60, owner:'rohit', status:'accepted', mincut:500,
+   brokers:[b('grw',{bids:[bid(29900,-560),bid(29200,-520)], truck:truck('PB10 KB 1182',{owner:'Gill Roadways'})}), b('nlr',{bids:[bid(30100,-540)]})],
+   own:[], offers:[{v:1, price:30500, broker:'grw', rate:29200, truck:'PB10 KB 1182', sent:-400, delivered:-400, read:-395, status:'accepted', via:'WhatsApp'}],
+   driver:{name:'Gurpreet Singh', mobile:'98762 33019', dl:'PB1020170044193', dob:'1990-01-21', sarathi:'ok', klass:'HTV', valid:'Jan 2030', fits:true, from:'Broker form', photos:true},
+   memo:{v:1, sent:-330, delivered:-330, read:-326, expires:-270, status:'accepted', via:'WhatsApp', acceptedAt:-318},
+   calls:[], events:[]},
+
+  {id:'LD-260405', ref:'GT-109', shipper:'Glowtex Fabrics', contact:{name:'Aarti Mehta', phone:'98250 61177', role:'Dispatch'},
+   ssales:{name:'Mehak Arora', phone:'98290 77214'}, customer:'Malwa Retail',
+   from:addr('Plot 402','Sachin GIDC','Surat','Gujarat','394230'),
+   to:addr('Plot 9','Pithampur Sector 3','Dhar','Madhya Pradesh','454775'),
+   km:470, ttype:'Container 32 ft', tons:14, goods:'Fabric rolls', pack:'Rolls, 210', odc:false, note:'',
+   pricing:'expected', sprice:29000, adv:50, balBy:'Shipper', credit:3,
+   posted:-900, postedBy:'Shipper app', report:-200, owner:'rohit', status:'lost', mincut:500,
+   lost:{reason:'Shipper\'s price too low for this lane', note:'Best broker rate 33,400 against shipper price 29,000.', at:-300, by:'rohit'},
+   brokers:[b('yam',{bids:[bid(33400,-700)]})], own:[], offers:[], driver:null, memo:null, calls:[], events:[]}
+];
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const INR = n => n==null ? '—' : '₹' + Math.round(n).toLocaleString('en-IN');
+const r100 = n => Math.round(n/100)*100;
+const pct = m => (m*100).toFixed(1).replace(/\.0$/,'').replace('-','−') + '%';
+let CLOCK = 0; // minutes advanced by actions in this session
+const at = m => new Date(NOW.getTime() + m*60000);
+function fmtT(m, withDay){
+  const d = at(m), today = at(0);
+  const t = d.toLocaleTimeString('en-IN',{hour:'numeric',minute:'2-digit',hour12:true}).replace(' ',' ').toLowerCase();
+  const sameDay = d.toDateString() === today.toDateString();
+  if (sameDay && !withDay) return t;
+  return d.toLocaleDateString('en-IN',{day:'numeric',month:'short'}) + ', ' + t;
+}
+function dur(min){ min = Math.max(0, Math.round(min)); const h = Math.floor(min/60), m = min%60; return h ? (h+' h'+(m? ' '+m+' m':'')) : (m+' m'); }
+function ago(m){ const d = CLOCK - m; if (d < 1) return 'just now'; if (d < 60) return d+' m ago'; if (d < 1440) return dur(d)+' ago'; return fmtT(m,true); }
+const B = id => BROKERS[id];
+const MEM = id => MEMBERS.find(x => x.id === id);
+let SEAT = 'rohit';
+const isSA = () => MEM(SEAT).role === 'Super Admin';
+const L_ = id => LOADS.find(l => l.id === id);
+
+/* ---------- icons ---------- */
+const P = {
+  grid:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  check:'<path d="M20 6 9 17l-5-5"/>', checkc:'<circle cx="12" cy="12" r="9"/><path d="m8 12.5 2.5 2.5L16 9.5"/>',
+  box:'<path d="M21 8 12 3 3 8v8l9 5 9-5z"/><path d="m3 8 9 5 9-5M12 13v8"/>',
+  eye:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5"/>',
+  head:'<path d="M3 14v-2a9 9 0 0 1 18 0v2"/><rect x="2" y="14" width="5" height="6" rx="2"/><rect x="17" y="14" width="5" height="6" rx="2"/>',
+  rupee:'<path d="M6 4h12M6 9h12M8 4c5 0 6 2.5 6 5s-2 5-6 5h-2l8 7"/>',
+  card:'<rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', truck:'<path d="M3 6h11v10H3zM14 9h4l3 3v4h-7z"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',
+  dots:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20a7 7 0 0 1 14 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M22 20a7 7 0 0 0-4-6.3"/>',
+  ban:'<circle cx="12" cy="12" r="9"/><path d="m5.7 5.7 12.6 12.6"/>', cog:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 21h4"/>',
+  search:'<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>', back:'<path d="M19 12H5M12 19l-7-7 7-7"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>', phone:'<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/>',
+  wa:'<path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.3z"/><path d="M9 9.5c.3 2 2.3 4.2 4.5 4.8l1.2-1.1 1.8.9-.5 1.6c-3.3.2-7.3-3.4-7.4-6.9l1.5-.6.8 1.8z"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.5"/>', x:'<path d="M18 6 6 18M6 6l12 12"/>',
+  copy:'<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/>',
+  send:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>', alert:'<path d="M12 3 2 21h20z"/><path d="M12 10v5M12 18v.5"/>',
+  shield:'<path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/>', file:'<path d="M14 3H6v18h12V7z"/><path d="M14 3v4h4"/>',
+  swap:'<path d="M7 4 3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/>', ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/>',
+  flag:'<path d="M5 21V4h11l-2 4 2 4H5"/>', hand:'<path d="M8 13V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V14c0 4-2.5 7-6.5 7S5 18.5 4 15l-1-3.5a1.5 1.5 0 0 1 2.8-1L8 14"/>',
+  map:'<path d="M12 21s7-6.2 7-12a7 7 0 0 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="9" r="2.5"/>', play:'<path d="M7 4v16l13-8z"/>'
+};
+const ic = (n, cls) => `<svg ${cls?`class="${cls}"`:''} viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${P[n]||''}</svg>`;
+
+/* ---------- pricing ---------- */
+const truckOk = t => !!t && (t.vahan === 'cleared' || t.vahan === 'hand');
+const lastRate = r => r.bids.length ? r.bids[r.bids.length-1].rate : null;
+const lastBid = r => r.bids.length ? r.bids[r.bids.length-1] : null;
+const waCuts = r => Math.max(0, r.bids.filter(x => x.src === 'WA').length - 1);
+const targetBuy = L => L.sprice ? L.sprice*(1-SET.margin) : null;
+const maxBuy = L => L.sprice ? L.sprice*(1-SET.floor) : null;
+const mOnBid = (L, rate) => L.sprice ? (L.sprice-rate)/L.sprice : null;
+const mOnPrice = (price, rate) => (price-rate)/price;
+const mCls = m => m==null ? '' : m >= SET.margin ? 'g' : m >= SET.floor ? 'a' : 'r';
+const defPrice = rate => r100(rate*(1+SET.margin));
+const floorPrice = rate => Math.ceil(rate/(1-SET.floor)/10)*10;
+function ranked(L){
+  const rows = L.brokers.filter(r => lastRate(r) != null).slice()
+    .sort((a,b) => lastRate(a)-lastRate(b) || (truckOk(b.truck)?1:0)-(truckOk(a.truck)?1:0));
+  let prev = null;
+  rows.forEach((r,i) => {
+    const t = !!(r.truck);
+    if (prev && lastRate(prev) === lastRate(r) && t && prev.truck) r.rank = prev.rank; else r.rank = i+1;
+    prev = r;
+  });
+  L.brokers.forEach(r => { if (lastRate(r) == null) r.rank = null; });
+  return rows;
+}
+const bestRow = L => ranked(L)[0] || null;
+const minCut = (L, r) => { const x = r && lastRate(r); return x ? Math.min(L.mincut, Math.round(x * 0.02)) : L.mincut; };
+const lastOffer = L => L.offers.length ? L.offers[L.offers.length-1] : null;
+const ownRankFor = (L, price) => 1 + L.own.filter(o => o.rate < price).length;
+const ordinal = n => n + (['th','st','nd','rd'][(n%100-20)%10] || ['th','st','nd','rd'][n%100] || 'th');
+
+/* ---------- status ---------- */
+const ST = {
+  tosend:['To send','p-blue','Bids to send'], nomatch:['No broker matched','p-red','No broker matched'],
+  collecting:['Collecting bids','p-blue','Collecting bids'], withshipper:['With shipper','p-amber','With shipper'],
+  negotiating:['Shipper negotiating','p-amber','With shipper'], floor:['Floor approval pending','p-amber','With shipper'],
+  truckdriver:['Truck and driver','p-blue','Truck and driver'], memosent:['Memo sent','p-blue','Memo sent'],
+  memoexpired:['Memo expired','p-red','Memo sent'], accepted:['Memo accepted','p-green','Memo accepted'],
+  lost:['Lost','p-grey','Lost'], cancelled:['Cancelled','p-grey','Lost']
+};
+const FILTERS = ['Bids to send','Collecting bids','With shipper','Truck and driver','Memo sent','No broker matched','Memo accepted','Lost'];
+const pillSt = L => `<span class="pill ${ST[L.status][1]}">${ST[L.status][0]}</span>`;
+const active = L => !['accepted','lost','cancelled'].includes(L.status);
+const closeAt = L => L.extendTo != null ? L.extendTo : L.report - 60;
+const bidClosed = L => CLOCK >= closeAt(L);
+function cd(min, label){
+  if (min <= 0) return `<span class="cd red">${ic('clock')}${label||'Closed'}</span>`;
+  const c = min <= 15 ? 'red' : min <= 60 ? 'amb' : '';
+  return `<span class="cd ${c}">${ic('clock')}${dur(min)} left</span>`;
+}
+const urgent = L => active(L) && (L.report - CLOCK) <= 240 && ['tosend','collecting','nomatch'].includes(L.status);
+
+/* ---------- events ---------- */
+function ev(L, t, by, kind, when){ L.events.push({t, by:by||'Auto', kind:kind||'sys', at: when==null ? CLOCK : when}); }
+function seed(L){
+  ev(L, 'Load posted · ' + L.postedBy, 'Auto', 'sys', L.posted);
+  if (L.owner) ev(L, 'Claimed', MEM(L.owner).name, 'sys', L.posted + 8);
+  const sent = L.brokers.filter(r => !['none','notopted'].includes(r.sent));
+  if (sent.length) ev(L, `Rate request LS_N_0105 sent to ${sent.length} broker${sent.length>1?'s':''}`, L.owner ? MEM(L.owner).name : 'Auto', 'wa', L.posted + 10);
+  L.brokers.forEach(r => r.bids.forEach((x,i) => ev(L, `${B(r.id).name} ${i?'cut to':'bid'} ${INR(x.rate)}${x.src==='Call'?' (from call)':''}`, x.src==='Call' ? MEM(x.by||L.owner).name : B(r.id).person, 'bid', x.at)));
+  L.calls.forEach(c => ev(L, `Call with ${c.party ? B(c.party).name : c.who}: ${c.out}${c.note ? ' · ' + c.note : ''}`, MEM(c.by).name, 'call', c.at));
+  L.offers.forEach(o => {
+    ev(L, `Loadsmart's bid ${INR(o.price)} sent to shipper · LS_N_0067 · truck ${o.truck}`, MEM(L.owner).name, 'ship', o.sent);
+    if (o.read != null) ev(L, 'Shipper read Loadsmart\'s bid', 'Auto', 'wa', o.read);
+    if (o.status === 'accepted') ev(L, `Shipper accepted ${INR(o.price)} on ${o.via}`, L.contact.name, 'ship', o.read + 4);
+    if (o.status === 'negotiate') ev(L, `Shipper tapped Negotiate · asked ${INR(o.asked)}`, L.contact.name, 'ship', o.read + 3);
+  });
+  L.brokers.forEach(r => { if (r.truck && r.truck.vahan === 'fail') ev(L, `Truck ${r.truck.no} failed Vahan (${r.truck.fail}) · LS_N_0108 Truck can't be used sent to ${B(r.id).name}`, 'Auto', 'wa', (r.bids[0]||{at:L.posted}).at + 2); });
+  if (L.driverAsk){ ev(L, 'LS_N_0068 to the shipper in app: Bid accepted, load memo next', 'Auto', 'ship', L.driverAsk); const o = lastOffer(L); ev(L, `LS_N_0107 to ${o?B(o.broker).name:'the broker'}: Vehicle confirmed${o?' at '+INR(o.rate):''}, send driver details`, 'Auto', 'wa', L.driverAsk); }
+  if (L.driver) ev(L, `Driver ${L.driver.name} added · Sarathi verified`, L.driver.from === 'Broker form' ? 'Broker form' : MEM(L.owner).name, 'sys', (L.memo ? L.memo.sent - 10 : -20));
+  if (L.memo){
+    ev(L, `Load memo v${L.memo.v} sent · LS_N_0069`, MEM(L.owner).name, 'ship', L.memo.sent);
+    if (L.memo.read != null) ev(L, 'Shipper read the load memo', 'Auto', 'wa', L.memo.read);
+    if (L.memo.status === 'expired') ev(L, 'Memo expired unanswered · LS_N_0070 Truck confirmation timed out sent to the shipper', 'Auto', 'sys', L.memo.expires);
+    if (L.memo.status === 'accepted') ev(L, `Memo accepted on ${L.memo.via} · load handed to Tracking`, L.contact.name, 'ship', L.memo.acceptedAt);
+  }
+  if (L.floorReq) ev(L, `Below-floor price ${INR(L.floorReq.price)} sent to Super Admin`, MEM(L.floorReq.by).name, 'sys', L.floorReq.at);
+  if (L.recreated) ev(L, `Truck cancelled: ${L.recreated.reason}. Back to Created`, MEM(L.owner).name, 'sys', L.recreated.at);
+  if (L.lost) ev(L, `Marked lost: ${L.lost.reason}`, MEM(L.lost.by).name, 'sys', L.lost.at);
+}
+LOADS.forEach(seed);
+
+/* ---------- shell ---------- */
+const NAV = [
+  ['Admin home', [['Analytics','grid'],['Approvals','checkc'],['All loads','box'],['Tracking','eye']]],
+  ['Work', [['Placement','target','plc'],['Customer support','head'],['Receivables','rupee'],['Payables','card'],['Post as shipper','plus']]],
+  ['Masters', [['Shippers','truck'],['Fleet owners','grid'],['Brokers','users'],['Blacklist','ban']]],
+  ['Account', [['Team members','user'],['Settings','cog']]]
+];
+function shell(){
+  const mine = LOADS.filter(l => active(l) && (isSA() ? true : (l.owner === SEAT || !l.owner))).length;
+  $('#sb').innerHTML = `<div class="sb-logo"><img src="${LOGO}" alt="Loadsmart"></div>` +
+    NAV.map(([g,items]) => `<div class="sb-grp">${g}</div><nav class="sb-nav">${items.map(([t,i,k]) =>
+      k ? `<a class="sb-it on" href="#queue">${ic(i)}${t}<span class="cnt">${mine}</span></a>`
+        : `<span class="sb-it" aria-disabled="true">${ic(i)}${t}</span>`).join('')}</nav>`).join('') +
+    `<div class="sb-seat"><div class="nm">${MEM(SEAT).name}</div><div class="rl">${MEM(SEAT).role}</div>
+      <label for="seat">Viewing as</label><select id="seat">${MEMBERS.map(m => `<option value="${m.id}" ${m.id===SEAT?'selected':''}>${m.name} · ${m.role}</option>`).join('')}</select></div>`;
+}
+function top(title, sub){
+  const n = alerts().length;
+  $('#top').innerHTML = `<div class="ttl"><h1>${title}</h1><p>${sub}</p></div><div class="sp"></div>
+    <button class="ico-btn" data-act="alerts" aria-label="Placement alerts, ${n} new">${ic('bell')}${n?`<span class="dot">${n}</span>`:''}</button>
+    <span class="av" title="${MEM(SEAT).name}">${MEM(SEAT).ini}</span>`;
+}
+
+/* ---------- queue ---------- */
+let VIEW = 'mine', SUB = null, QK = null, QS = '';
+function scope(){
+  return LOADS.filter(l => {
+    if (VIEW === 'new') return !l.owner && active(l);
+    if (VIEW === 'all') return true;
+    return l.owner === SEAT;
+  });
+}
+function qkCounts(list){
+  return {
+    red: list.filter(urgent).length,
+    blue: list.filter(l => (l.status === 'collecting' && ranked(l).some(r => truckOk(r.truck))) || l.status === 'negotiating').length,
+    amber: list.filter(l => l.status === 'memosent' && l.memo.expires - CLOCK <= 40).length,
+    grey: LOADS.filter(l => !l.owner && active(l)).length
+  };
+}
+function nextStep(L){
+  const mineL = L.owner === SEAT || isSA();
+  if (!L.owner) return `<button class="btn btn-pri btn-sm" data-act="claim" data-id="${L.id}">Claim</button>`;
+  if (!mineL) return `<span class="s2">${MEM(L.owner).name}'s load</span>`;
+  const go = (t, tab, cls) => `<button class="btn ${cls||'btn-line'} btn-sm" data-act="open" data-id="${L.id}" data-tab="${tab}">${t}</button>`;
+  switch(L.status){
+    case 'tosend': return go('Send rate request','brokers','btn-pri');
+    case 'nomatch': return go('Search brokers','brokers','btn-pri');
+    case 'collecting': {
+      const ok = ranked(L).some(r => truckOk(r.truck));
+      const call = L.brokers.filter(r => ['unread','notopted'].includes(r.sent)).length;
+      return ok ? go('Send to shipper','brokers','btn-pri') : go(`Call ${call||ranked(L).length} brokers`,'brokers');
+    }
+    case 'withshipper': case 'negotiating': case 'memosent': return go('Call shipper','shipper');
+    case 'floor': return `<span class="s2">Waiting for Super Admin</span>`;
+    case 'truckdriver': return go(L.driver ? 'Send load memo' : 'Enter driver','truck', L.driver ? 'btn-pri' : 'btn-line');
+    case 'memoexpired': return `<span class="s2">Waiting for shipper</span>`;
+    default: return '';
+  }
+}
+function rowHTML(L){
+  const best = bestRow(L), sent = L.brokers.filter(r => !['none','notopted'].includes(r.sent)).length,
+    read = L.brokers.filter(r => r.sent === 'read').length, toCall = L.brokers.filter(r => ['unread','notopted'].includes(r.sent)).length;
+  const bidsCell = !sent ? `<span class="s2">Not sent · ${L.brokers.length} matched</span>` :
+    `<div class="b2 num">${ranked(L).length} bid${ranked(L).length===1?'':'s'}${best ? ' · ' + INR(lastRate(best)) : ''} ${best && L.sprice ? `<span class="mg ${mCls(mOnBid(L,lastRate(best)))}">${pct(mOnBid(L,lastRate(best)))}</span>`:''}</div>
+     <div class="s2">Sent ${sent} · Read ${read}</div>${toCall ? `<div class="s2" style="color:var(--amber-text);font-weight:600">${toCall} to call</div>`:''}`;
+  const statusSub = L.status === 'memosent' ? `Expires in ${dur(L.memo.expires-CLOCK)}` : L.status === 'negotiating' ? `Asked ${INR(lastOffer(L).asked)}` : L.status === 'floor' ? `${INR(L.floorReq.price)} at Super Admin` : '';
+  return `<tr class="click ${urgent(L)?'edge':''}" data-act="open" data-id="${L.id}">
+    <td class="idc nw"><div class="b2">${L.id}${L.recreated?'<span class="tag-re">Recreated</span>':''}</div><div class="s2">${esc(L.shipper)}</div><div class="s2">${L.ref?esc(L.ref)+' · ':''}${L.owner ? MEM(L.owner).name : 'Unclaimed'}</div></td>
+    <td class="nw"><div>${fmtT(L.posted,true).split(', ')[0]}</div><div class="s2">${fmtT(L.posted,true).split(', ')[1]}</div></td>
+    <td class="lane"><div class="b2">${L.from.city} → ${L.to.city}</div><div class="s2">${L.km} km · ${L.ttype} · ${L.tons} MT</div>${L.own.length ? `<div class="s2">+ ${L.own.length} own transporter${L.own.length>1?'s':''} competing</div>` : ''}</td>
+    <td class="nw"><div>${fmtT(L.report,true)}</div><div style="margin-top:3px">${active(L) ? cd(closeAt(L)-CLOCK) : `<span class="s2">Reported</span>`}</div></td>
+    <td class="r"><div class="b2">${L.sprice ? INR(L.sprice) : 'Ask for quotes'}</div><div class="s2">${L.sprice ? 'Max buy ' + INR(maxBuy(L)) : 'No shipper price'}</div></td>
+    <td>${bidsCell}</td>
+    <td style="min-width:168px"><div>${pillSt(L)}</div>${statusSub?`<div class="s2" style="margin-top:4px">${statusSub}</div>`:''}<div style="margin-top:8px">${nextStep(L)}</div></td></tr>`;
+}
+function pageQueue(){
+  top('Placement', 'ADM-PLC-001 · work queue');
+  const base = scope();
+  const sub = SUB ? base.filter(l => ST[l.status][2] === SUB) : (VIEW === 'mine' ? base.filter(active) : base);
+  const qc = qkCounts(VIEW === 'all' ? LOADS.filter(active) : base.filter(active).concat(VIEW==='mine'?LOADS.filter(l=>!l.owner&&active(l)):[]));
+  let list = sub;
+  if (QK === 'red') list = list.filter(urgent);
+  if (QK === 'blue') list = list.filter(l => (l.status === 'collecting' && ranked(l).some(r => truckOk(r.truck))) || l.status === 'negotiating');
+  if (QK === 'amber') list = list.filter(l => l.status === 'memosent' && l.memo.expires - CLOCK <= 40);
+  if (QK === 'grey') list = LOADS.filter(l => !l.owner && active(l));
+  if (QS) list = list.filter(l => (l.id+' '+l.ref+' '+l.shipper+' '+l.from.city+' '+l.to.city+' '+l.brokers.map(r=>r.truck?r.truck.no:'').join(' ')).toLowerCase().includes(QS.toLowerCase()));
+  list = list.slice().sort((a,b) => (active(b)-active(a)) || a.report - b.report || closeAt(a) - closeAt(b));
+  const mineAll = LOADS.filter(l => l.owner === SEAT);
+  const cnt = f => mineAll.filter(l => ST[l.status][2] === f).length;
+  const vt = {new:'New loads', mine:'My loads', all:'All loads'}[VIEW] + (SUB ? ' · ' + SUB : '');
+  const qkT = {red:'Reporting within 4 h, no bid at the shipper', blue:'Bids or shipper prices waiting on you', amber:'Memo expiring within 40 min', grey:'Unclaimed loads'};
+  $('#page').innerHTML = `
+  <div class="qk-row">${['red','blue','amber','grey'].map(k => `<button class="qk ${k} ${QK===k?'on':''}" data-act="qk" data-k="${k}"><span class="n"><i></i>${qc[k]}</span><span class="t">${qkT[k]}</span></button>`).join('')}</div>
+  <div class="card tbl-card">
+    <div class="qtop">
+      <div class="ptabs" role="tablist" style="margin:0">
+        <button role="tab" aria-selected="${VIEW==='new'}" class="${VIEW==='new'?'on':''}" data-act="view" data-v="new">New loads<span class="c">${LOADS.filter(l=>!l.owner&&active(l)).length}</span></button>
+        ${isSA() ? '' : `<button role="tab" aria-selected="${VIEW==='mine'}" class="${VIEW==='mine'?'on':''}" data-act="view" data-v="mine">My loads<span class="c">${mineAll.filter(active).length}</span></button>`}
+        <button role="tab" aria-selected="${VIEW==='all'}" class="${VIEW==='all'?'on':''}" data-act="view" data-v="all">All loads<span class="c">${LOADS.length}</span></button>
+      </div>
+      ${VIEW==='mine' ? `<div class="chips" role="group" aria-label="My loads filters"><button class="chip ${!SUB?'on':''}" data-act="sub" data-f="">Active<span>${mineAll.filter(active).length}</span></button>${FILTERS.map(f => `<button class="chip ${SUB===f?'on':''}" data-act="sub" data-f="${f}">${f}<span>${cnt(f)}</span></button>`).join('')}</div>` : ''}
+    </div>
+    <div class="tbl-head"><h2>${vt}</h2><span class="sub">${list.length} load${list.length===1?'':'s'}${QK?' · '+qkT[QK]:''}</span>${QK?`<button class="btn btn-ghost btn-sm" data-act="qk" data-k="${QK}">Clear</button>`:''}<span class="sp"></span>
+      <label class="search">${ic('search')}<span class="sr">Search loads</span><input id="qs" placeholder="Load ID, reference, shipper, lane or truck" value="${esc(QS)}"></label></div>
+    <div class="tbl-wrap">${list.length ? `<table class="qtbl"><thead><tr><th>Load · owner</th><th>Created</th><th>Lane and truck</th><th>Reports · bids close</th><th class="r">Price</th><th>Bids · WhatsApp</th><th>Status · next step</th></tr></thead><tbody>${list.map(rowHTML).join('')}</tbody></table>`
+      : `<div class="empty">${ic('target')}<h3>Nothing here</h3><p>${VIEW==='new' ? 'Every posted load has an owner.' : 'Claim a load from New loads to start working it.'}</p></div>`}</div>
+    <div class="tbl-foot">Sorted by reporting time, soonest first. A red edge marks a load reporting within 4 hours with no Loadsmart bid at the shipper.</div>
+  </div>`;
+}
+
+/* ---------- load page ---------- */
+let TAB = 'brokers', BF = 'all', SEL = null, PRICE = null, TLF = 'All';
+const TABS = [['brokers','Brokers and bids','ADM-PLC-011'],['shipper','Shipper bid','ADM-PLC-012'],['truck','Truck and driver','ADM-PLC-013'],['memo','Load memo','ADM-PLC-014'],['timeline','Timeline','ADM-PLC-015']];
+const canAct = L => L.owner === SEAT || (isSA() && !!L.owner);
+function stages(L){
+  const s = L.status, best = bestRow(L), o = lastOffer(L);
+  const order = ['tosend','collecting','withshipper','truckdriver','memosent','accepted'];
+  const map = {nomatch:0, tosend:0, collecting:1, withshipper:2, negotiating:2, floor:2, truckdriver:3, memosent:4, memoexpired:4, accepted:5, lost:-1, cancelled:-1};
+  const cur = map[s];
+  const sent = L.brokers.filter(r => !['none','notopted'].includes(r.sent)).length;
+  const items = [
+    ['Send requirement', sent ? `${sent} brokers · LS_N_0105` : (s==='nomatch' ? 'No broker matched' : `${L.brokers.length} matched`), 'brokers'],
+    ['Collect bids', ranked(L).length ? `${ranked(L).length} bids · best ${INR(lastRate(best))}` : 'No bids yet', 'brokers'],
+    ['Bid with shipper', o ? `${INR(o.price)} · ${{sent:'sent',negotiate:'negotiating',accepted:'accepted',rejected:'rejected',call:'agreed on call'}[o.status]||o.status}` : 'Not sent', 'shipper'],
+    ['Truck and driver', L.driver ? `${L.driver.name} · Sarathi ok` : (o && o.status==='accepted' ? 'Driver pending' : 'Not started'), 'truck'],
+    ['Load memo', L.memo ? `v${L.memo.v} · ${L.memo.status}` : 'Not sent', 'memo'],
+    ['Accepted', s==='accepted' ? 'With Tracking' : 'Tracking handoff', 'timeline']
+  ];
+  return `<div class="stg" role="list">${items.map((it,i) => {
+    const st = cur < 0 ? (i < 2 ? 'done' : '') : i < cur ? 'done' : i === cur ? ((s==='nomatch'||s==='memoexpired') ? 'bad' : 'cur') : '';
+    const reach = st === 'done' || st === 'cur' || st === 'bad';
+    return `<button class="${st}" data-act="tab" data-tab="${it[2]}" ${reach?'':'disabled'} role="listitem"><span class="n">${it[0]}</span><span class="s">${it[1]}</span></button>`;
+  }).join('')}</div>`;
+}
+function strip(L){
+  const best = bestRow(L), o = lastOffer(L), ownBest = L.own.length ? Math.min(...L.own.map(x=>x.rate)) : null;
+  const later = o && !['tosend','collecting','nomatch'].includes(L.status);
+  if (later){
+    const m = mOnPrice(o.price, o.rate);
+    return `<div class="strip"><div><div class="l">Shipper price</div><div class="v">${L.sprice?INR(L.sprice):'Quotes'}</div><div class="f">${L.sprice?'Expected price':'Ask for quotes'}</div></div>
+    <div><div class="l">Broker rate</div><div class="v">${INR(o.rate)}</div><div class="f">${esc(B(o.broker).name)}</div></div>
+    <div><div class="l">Loadsmart's bid</div><div class="v">${INR(o.price)}</div><div class="f">Version ${o.v}</div></div>
+    <div><div class="l">Margin</div><div class="v"><span class="mg ${mCls(m)}">${pct(m)}</span></div><div class="f">(bid − rate) ÷ bid</div></div>
+    <div><div class="l">Max buy</div><div class="v">${L.sprice?INR(maxBuy(L)):'—'}</div><div class="f">Floor ${pct(SET.floor)}</div></div></div>`;
+  }
+  return `<div class="strip"><div><div class="l">Shipper price</div><div class="v">${L.sprice?INR(L.sprice):'Quotes'}</div><div class="f">${L.sprice?'Expected price':'Ask for quotes'}</div></div>
+    <div><div class="l">Target buy</div><div class="v">${L.sprice?INR(targetBuy(L)):'—'}</div><div class="f">Shipper price × (1 − ${pct(SET.margin)})</div></div>
+    <div><div class="l">Max buy</div><div class="v">${L.sprice?INR(maxBuy(L)):'—'}</div><div class="f">Shipper price × (1 + ${pct(-SET.floor)})</div></div>
+    <div><div class="l">Best broker bid</div><div class="v">${best?INR(lastRate(best)):'No bids'}</div><div class="f">${best?esc(B(best.id).name):'—'}</div></div>
+    <div><div class="l">Best own transporter</div><div class="v">${ownBest?INR(ownBest):'—'}</div><div class="f">${L.own.length?L.own.length+' own transporter bid'+(L.own.length>1?'s':''):'Loadsmart only'}</div></div></div>`;
+}
+const addrHTML = a => `${esc(a.door)}, ${esc(a.area)}, ${esc(a.city)}, ${esc(a.state)} ${a.pin}`;
+function pageLoad(id){
+  const L = L_(id); if (!L) return go('#queue');
+  const tabDef = TABS.find(t => t[0] === TAB);
+  top('Placement', `${tabDef[2]} · ${L.id}`);
+  const claimBtn = !L.owner ? `<button class="btn btn-pri" data-act="claim" data-id="${L.id}">Claim this load</button>`
+    : (L.owner === SEAT || isSA()) && active(L) ? `<button class="btn btn-line" data-act="reassign" data-id="${L.id}">${ic('swap')}${isSA()?'Move load':'Reassign'}</button>` : '';
+  const acts = active(L) ? `${claimBtn}
+      ${canAct(L) ? `<button class="btn btn-line" data-act="extend" data-id="${L.id}">${ic('clock')}Extend bidding</button>` : ''}
+      <button class="btn btn-line" data-act="contacts" data-id="${L.id}">${ic('phone')}Contacts</button>
+      ${canAct(L) ? `<button class="btn btn-dgr" data-act="lost" data-id="${L.id}">Mark lost</button>` : ''}
+      ${isSA() ? `<button class="btn btn-dgr" data-act="cancelload" data-id="${L.id}">Cancel load</button>` : ''}
+      ${canAct(L) ? `<button class="btn btn-line" data-act="sim" data-id="${L.id}" style="border-style:dashed">${ic('play')}Simulate reply</button>` : ''}`
+    : L.status === 'accepted' ? `<button class="btn btn-line" data-act="contacts" data-id="${L.id}">${ic('phone')}Contacts</button>${canAct(L)?`<button class="btn btn-dgr" data-act="trkcancel" data-id="${L.id}">Truck cancelled</button>`:''}` : '';
+  $('#page').innerHTML = `
+  <a class="crumb" href="#queue">${ic('back')}Back to Placement</a>
+  <div class="card lh">
+    <div class="lh-top">
+      <div><h1>${L.id} ${pillSt(L)}${L.recreated?'<span class="tag-re">Recreated</span>':''}</h1>
+        <div class="meta"><span><b>${esc(L.shipper)}</b>${L.ref?' · '+esc(L.ref):''}</span><span>Posted ${fmtT(L.posted,true)} via ${esc(L.postedBy)}</span><span>Owner <b>${L.owner?MEM(L.owner).name:'Unclaimed'}</b></span></div></div>
+      <span class="sp"></span><div class="btnrow">${acts}</div>
+    </div>
+    ${L.recreated ? `<div class="alert amber" style="margin:14px 0 0">${ic('alert')}<div><b>Recreated load.</b> ${esc(L.recreated.reason)}; ${esc(L.recreated.broker)} could not send another truck. Collect bids again before ${fmtT(closeAt(L))}.</div></div>` : ''}
+    ${L.status==='cancelled' ? `<div class="alert red" style="margin:14px 0 0">${ic('ban')}<div><b>Cancelled by ${esc(L.cancel.by)}</b> ${fmtT(L.cancel.at,true)}. ${esc(L.cancel.reason)}. Brokers with a bid or truck were told.</div></div>` : ''}
+    ${L.status==='lost' ? `<div class="alert red" style="margin:14px 0 0">${ic('ban')}<div><b>Lost: ${esc(L.lost.reason)}.</b> ${esc(L.lost.note)} No message was sent.</div></div>` : ''}
+    <div class="clocks">
+      <div class="clk"><div><div class="l">Truck reports</div><div class="v">${fmtT(L.report,true)}</div></div>${active(L)?cd(L.report-CLOCK):''}</div>
+      <div class="clk"><div><div class="l">Bidding closes</div><div class="v">${fmtT(closeAt(L),true)}</div></div>${active(L)?cd(closeAt(L)-CLOCK):`<span class="cd off">Closed</span>`}</div>
+      <div class="clk"><div><div class="l">Competing</div><div class="v">${L.own.length ? 'Loadsmart + ' + L.own.length + ' own transporter' + (L.own.length>1?'s':'') : 'Loadsmart only'}</div></div></div>
+    </div>
+    <div class="req4">
+      <div><div class="l">Pickup</div><div class="v">${addrHTML(L.from)}</div><div class="s2"><button class="lnk" data-act="copy" data-txt="${esc(addrHTML(L.from))}">Copy address</button></div></div>
+      <div><div class="l">Drop</div><div class="v">${addrHTML(L.to)}</div><div class="s2">Customer: ${esc(L.customer)}</div></div>
+      <div><div class="l">Truck and goods</div><div class="v">${L.ttype} · ${L.tons} MT</div><div class="s2">${esc(L.goods)} · ${esc(L.pack)}${L.odc?' · ODC':''} · ${L.km} km</div>${L.note?`<div class="s2">Note: ${esc(L.note)}</div>`:''}</div>
+      <div><div class="l">Terms</div><div class="v">${L.adv}% advance</div><div class="s2">Balance paid by ${L.balBy} · ${L.credit} days credit</div></div>
+    </div>
+    ${stages(L)}
+    ${strip(L)}
+  </div>
+  <div class="ptabs" role="tablist">${TABS.map(t => `<button role="tab" aria-selected="${TAB===t[0]}" class="${TAB===t[0]?'on':''}" data-act="tab" data-tab="${t[0]}">${t[1]}${t[0]==='brokers'?`<span class="c">${ranked(L).length}</span>`:''}</button>`).join('')}</div>
+  <div id="tabbody">${({brokers:tabBrokers, shipper:tabShipper, truck:tabTruck, memo:tabMemo, timeline:tabTimeline})[TAB](L)}</div>`;
+}
+
+/* ---------- tab: brokers ---------- */
+const waStatus = r => ({none:['Not sent','p-grey'], delivered:['Delivered','p-grey'], read:['Read '+(r.readAt!=null?fmtT(r.readAt):''),'p-blue'], unread:['Unread '+dur(CLOCK+150)+' · call','p-amber'], notopted:['Not opted in · call only','p-amber'], rejected:['Rejected','p-red']})[r.sent];
+function tabBrokers(L){
+  ranked(L);
+  const pre = L.brokers.every(r => ['none','notopted'].includes(r.sent));
+  if (L.status === 'nomatch' || !L.brokers.length) return `<div class="card"><div class="empty">${ic('users')}<h3>No broker matched this lane and truck type</h3><p>${esc(L.from.state)} to ${esc(L.to.state)}, ${L.ttype}. Search onboarded brokers by name, city or lane and add them to this load.</p><div class="btnrow" style="justify-content:center;margin-top:16px">${canAct(L)?`<button class="btn btn-pri" data-act="addbroker" data-id="${L.id}">${ic('plus')}Add broker</button>`:''}</div></div></div>`;
+  const closed = !active(L), bc = bidClosed(L);
+  let rows = L.brokers.slice();
+  if (BF === 'bids') rows = rows.filter(r => lastRate(r) != null);
+  if (BF === 'noreply') rows = rows.filter(r => lastRate(r) == null && !['none','notopted'].includes(r.sent));
+  if (BF === 'call') rows = rows.filter(r => ['unread','notopted'].includes(r.sent));
+  rows.sort((a,b) => (a.rank||99) - (b.rank||99));
+  const counts = {sent:L.brokers.filter(r=>!['none','notopted'].includes(r.sent)).length, read:L.brokers.filter(r=>r.sent==='read').length, bids:ranked(L).length};
+  const o = lastOffer(L);
+  const head = pre
+    ? `<div class="tbl-head"><h2>Matched brokers</h2><span class="sub">Lane and truck type, city first, then state</span><span class="sp"></span>${canAct(L)&&!bc?`<button class="btn btn-line" data-act="addbroker" data-id="${L.id}">${ic('plus')}Add broker</button><button class="btn btn-pri" data-act="sendreq" data-id="${L.id}">${ic('send')}Send rate request to ${L.brokers.filter(r=>r.sent==='none'&&B(r.id).opted).length}</button>`:''}</div>`
+    : `<div class="tbl-head"><h2>Brokers and bids</h2><span class="sub">Sent ${counts.sent} · Read ${counts.read} · ${counts.bids} bids · min cut ${INR(L.mincut)} or 2% of his last bid, whichever is lower${canAct(L)&&!closed&&!bc?` <button class="lnk" data-act="mincut" data-id="${L.id}">Change</button>`:''}</span><span class="sp"></span>
+        <div class="seg-tabs" role="group" aria-label="Filter brokers">${[['all','All'],['bids','Bids'],['noreply','No reply'],['call','Call list']].map(([k,t]) => `<button class="${BF===k?'on':''}" data-act="bf" data-k="${k}">${t}</button>`).join('')}</div>
+        ${canAct(L) && !closed && !bc ? `<button class="btn btn-line" data-act="addbroker" data-id="${L.id}">${ic('plus')}Add broker</button><button class="btn btn-line" data-act="sendreq" data-id="${L.id}">Re-send to ticked</button>` : ''}</div>`;
+  const body = rows.map(r => {
+    const br = B(r.id), lb = lastBid(r), rate = lastRate(r), m = rate!=null ? mOnBid(L, rate) : null, st = waStatus(r);
+    const cleared = truckOk(r.truck);
+    const won = closed && o && o.broker === r.id;
+    const actions = closed ? `<span class="pill ${won?'p-green':'p-grey'} nodot">${won?'Won':(lastRate(r)!=null?'Closed message sent':(br.opted?'No bid':'Call only'))}</span>`
+      : !canAct(L) ? '' : pre ? '' :
+      `<button class="btn btn-line btn-sm" data-act="logcall" data-id="${L.id}" data-b="${r.id}">${ic('phone')}Log call</button>
+       ${rate!=null ? (cleared ? `<button class="btn ${SEL===r.id?'btn-pri':'btn-line'} btn-sm" data-act="select" data-b="${r.id}">${SEL===r.id?'Selected':'Select'}</button>`
+         : r.truck ? `<span class="s2" title="Truck failed Vahan; the broker was sent a Send new truck form">LS_N_0108 sent</span>`
+         : bc ? '' : `<button class="btn btn-line btn-sm" data-act="asktruck" data-id="${L.id}" data-b="${r.id}">Ask truck no.</button>`) : ''}`;
+    return `<tr>
+      <td style="width:36px">${(pre||!closed)&&!bc?`<input type="checkbox" class="chk" data-act="tick" data-b="${r.id}" ${(pre ? (r.sent==='none' && br.opted) : r.tick) ? 'checked' : ''} ${(!br.opted||closed)?'disabled':''} aria-label="Tick ${esc(br.name)}">`:''}</td>
+      <td style="min-width:210px"><div class="b2">${esc(br.name)} <button class="ib" data-act="bdetail" data-b="${r.id}" aria-label="Broker details">${ic('info')}</button></div>
+        <div class="s2">${esc(br.person)} · ${br.phone}</div>
+        <div style="margin-top:4px"><span class="pill ${st[1]}">${st[0]}</span></div>
+        ${pre ? `<div class="s2" style="margin-top:4px">${br.lanes.some(x=>x.startsWith(L.from.state))?'Lane claimed':'State lane'} · ${br.placed} placed · ★ ${br.rating}</div>`:''}</td>
+      <td class="r"><div class="b2">${rate!=null?INR(rate):'<span class="s2">No bid yet</span>'}</div>${lb?`<div class="s2">${lb.src==='Call'?'Call '+fmtT(lb.at)+' · '+MEM(lb.by||L.owner).name.split(' ')[0]:'WhatsApp '+fmtT(lb.at)}</div><div class="s2">${r.locked?'3 of 3 cuts · locked':r.kept?'Kept bid':waCuts(r)+' of 3 cuts used · next cut '+INR(minCut(L,r))+'+'}</div>`:''}</td>
+      <td>${r.rank?`<span class="rank ${r.rank===1?'p1':''}">P${r.rank}</span>`:'<span class="s2">—</span>'}</td>
+      <td class="nw">${r.truck?`<span class="plate">${r.truck.no}</span><div style="margin-top:4px"><span class="pill ${r.truck.vahan==='cleared'?'p-teal':r.truck.vahan==='hand'?'p-amber':'p-red'}">${r.truck.vahan==='cleared'?'Vahan cleared':r.truck.vahan==='hand'?'Verified by hand':(r.truck.fail||'Vahan check failed')}</span></div>`:(rate!=null?'<span class="s2">No truck</span>':'')}</td>
+      <td class="r">${m!=null?`<span class="mg ${mCls(m)}">${pct(m)}</span>`:'<span class="s2">—</span>'}</td>
+      <td style="min-width:170px">${r.lastCall?`<div class="b2" style="font-size:13px">${r.lastCall.out}</div><div class="s2">${fmtT(r.lastCall.at)} · ${MEM(r.lastCall.by).name.split(' ')[0]}</div>`:'<span class="s2">Not contacted</span>'}</td>
+      <td class="nw"><div class="btnrow" style="gap:6px">${actions}</div></td></tr>`;
+  }).join('');
+  const selRow = SEL && L.brokers.find(r => r.id === SEL);
+  let bar = '';
+  if (selRow && canAct(L) && !closed){
+    const rate = lastRate(selRow); if (PRICE == null) PRICE = defPrice(rate);
+    const m = mOnPrice(PRICE, rate), below = m < SET.floor;
+    bar = `<div class="sendbar">
+      <div class="grp"><div class="l">Broker rate</div><div class="v">${INR(rate)} · <span class="rank ${selRow.rank===1?'p1':''}" style="height:20px;min-width:26px">P${selRow.rank}</span> ${esc(B(selRow.id).name)}</div><div class="s2"><span class="plate">${selRow.truck.no}</span> Vahan ${fmtT(selRow.truck.fetched)}</div></div>
+      <div class="grp"><label class="l" for="ptos">Price to shipper (₹)</label><div><input id="ptos" type="text" inputmode="numeric" value="${PRICE}"></div><div class="s2">Default: rate + ${pct(SET.margin)}, rounded to ₹100</div></div>
+      <div class="grp"><div class="l">Margin</div><div class="v"><span class="mg ${mCls(m)}" id="pm">${pct(m)}</span></div><div class="s2" id="pf">${below?'Below the floor · lowest allowed '+INR(floorPrice(rate)):'Floor '+pct(SET.floor)}</div></div>
+      <div class="grp"><div class="l">In the shipper's list</div><div class="v" id="pr">${L.own.length?ordinal(ownRankFor(L,PRICE))+' cheapest of '+(L.own.length+1):'Only bid'}</div><div class="s2">Loadsmart's bid sits on top either way</div></div>
+      <span class="sp"></span>
+      <button class="btn btn-ghost" data-act="unselect">Cancel</button>
+      <button class="btn ${below?'btn-line':'btn-pri'}" id="sendship" data-act="sendship" data-id="${L.id}">${below?ic('shield')+'Send to Super Admin':ic('send')+'Send to shipper'}</button></div>`;
+  }
+  const own = L.own.length ? `<div class="card" style="margin-top:20px"><div class="card-h"><h3>Shipper's own transporters on this load</h3><span class="sp"></span><span class="s2">Read only</span></div><div class="card-b" style="padding-top:8px">
+      <table><thead><tr><th>Transporter</th><th>Truck</th><th class="r">Rate</th><th>Rank in shipper's list</th><th>Received</th></tr></thead><tbody>${L.own.slice().sort((a,b)=>a.rate-b.rate).map((x,i)=>`<tr><td class="b2">${esc(x.name)}</td><td><span class="plate">${x.truck}</span></td><td class="r b2">${INR(x.rate)}</td><td><span class="rank ${i===0?'p1':''}">P${i+1}</span></td><td class="s2">${fmtT(x.at)}</td></tr>`).join('')}</tbody></table></div></div>` : '';
+  const sum = closed && o ? `<div class="alert green" style="margin-bottom:14px">${ic('checkc')}<div><b>Placed with ${esc(B(o.broker).name)}</b> at ${INR(o.rate)}. Sold to shipper at ${INR(o.price)} · margin ${pct(mOnPrice(o.price,o.rate))} · placed by ${MEM(L.owner).name}.</div></div>` : '';
+  const flNote = L.status === 'floor' && L.floorReq && L.floorReq.src !== 'ask' ? `<div class="alert amber" style="margin-bottom:14px">${ic('shield')}<div><b>${INR(L.floorReq.price)} to the shipper is waiting with Super Admin</b> (margin ${pct(mOnPrice(L.floorReq.price,L.floorReq.rate))}). Sent ${ago(L.floorReq.at)}. If there is no answer by ${fmtT(closeAt(L))}, the load goes to the no-truck path.</div></div>` : '';
+  const bcNote = flNote + (!closed && bc ? `<div class="alert amber" style="margin-bottom:14px">${ic('clock')}<div><b>Bidding closed at ${fmtT(closeAt(L))}.</b> No new rate requests or bids. You can still send Loadsmart's bid from bids already in, or extend bidding up to the reporting time.</div></div>` : '');
+  return `${sum}${bcNote}<div class="card tbl-card">${head}<div class="tbl-wrap"><table><thead><tr><th></th><th>Broker · WhatsApp</th><th class="r">Rate</th><th>Rank</th><th>Truck</th><th class="r">Margin at shipper price</th><th>Last call</th><th>Actions</th></tr></thead><tbody>${body || `<tr><td colspan="8"><div class="empty" style="padding:28px"><p>No brokers in this filter.</p></div></td></tr>`}</tbody></table></div>${bar}</div>${own}`;
+}
+
+/* ---------- tab: shipper ---------- */
+function tabShipper(L){
+  const o = lastOffer(L);
+  const contact = `<div class="card"><div class="card-h"><h3>Shipper contact</h3></div><div class="card-b"><dl class="kvl"><dt>Name</dt><dd>${esc(L.contact.name)}</dd><dt>Role</dt><dd>${esc(L.contact.role)}</dd><dt>Phone</dt><dd>${L.contact.phone} <button class="ib" data-act="copy" data-txt="${L.contact.phone}" aria-label="Copy phone">${ic('copy')}</button></dd><dt>Shipper sales</dt><dd>${esc(L.ssales.name)} · ${L.ssales.phone}</dd></dl>
+     ${canAct(L)&&active(L)?`<div class="btnrow" style="margin-top:14px"><button class="btn btn-line" data-act="logship" data-id="${L.id}">${ic('phone')}Log shipper call</button></div>`:''}</div></div>`;
+  if (!o) return `<div class="g2"><div class="card"><div class="empty">${ic('send')}<h3>No bid sent to the shipper yet</h3><p>Select a broker rate with a Vahan-cleared truck on Brokers and bids, then send Loadsmart's bid.</p><div class="btnrow" style="justify-content:center;margin-top:14px"><button class="btn btn-line" data-act="tab" data-tab="brokers">Go to Brokers and bids</button></div></div></div><div class="col" style="display:flex;flex-direction:column;gap:20px">${contact}</div></div>`;
+  const thread = L.offers.map(x => {
+    const m = mOnPrice(x.price, x.rate);
+    const stp = {sent:['Sent','p-blue'], negotiate:['Negotiate','p-amber'], accepted:['Accepted','p-green'], rejected:['Rejected','p-red'], replaced:['Replaced','p-grey'], call:['Accepted on call','p-green']}[x.status];
+    let out = `<div class="thr me"><div class="thr-h"><span class="b2">Loadsmart's bid · version ${x.v}</span><span class="pill ${stp[1]}">${stp[0]}</span><span class="sp"></span><span class="s2">${fmtT(x.sent,true)}</span></div>
+      <div style="display:flex;gap:28px;margin-top:8px;flex-wrap:wrap"><div><div class="s2">Price</div><div class="big">${INR(x.price)}</div></div><div><div class="s2">Truck</div><div style="margin-top:4px"><span class="plate">${x.truck}</span></div></div><div><div class="s2">Broker rate</div><div class="b2" style="margin-top:4px">${INR(x.rate)}</div></div><div><div class="s2">Margin</div><div class="mg ${mCls(m)}" style="margin-top:4px">${pct(m)}</div></div></div>
+      <div class="s2" style="margin-top:8px">LS_N_0067 · WhatsApp and app · delivered ${fmtT(x.delivered)}${x.read!=null?' · read '+fmtT(x.read):' · not read yet'}</div></div>`;
+    if (x.status === 'negotiate'){
+      const am = mOnPrice(x.asked, x.rate), below = am < SET.floor;
+      out += `<div class="thr sh"><div class="thr-h"><span class="b2">${esc(L.contact.name)} asked for ${INR(x.asked)}</span><span class="sp"></span><span class="s2">Negotiate on WhatsApp</span></div>
+        <div class="s2" style="margin-top:4px">Margin at this price <span class="mg ${mCls(am)}">${pct(am)}</span>${below?` · below the ${pct(SET.floor)} floor. Lowest this broker rate allows: ${INR(floorPrice(x.rate))}`:''}</div>
+        ${L.status==='floor' ? `<div class="alert amber" style="margin:10px 0 0">${ic('shield')}<div>Sent to Super Admin ${ago(L.floorReq.at)} by ${MEM(L.floorReq.by).name}: “${esc(L.floorReq.note)}”</div></div>` :
+        canAct(L) ? `<div class="btnrow" style="margin-top:12px">${below?`<button class="btn btn-line" data-act="floor" data-id="${L.id}">${ic('shield')}Send ${INR(x.asked)} to Super Admin</button>`:`<button class="btn btn-grn" data-act="acceptask" data-id="${L.id}">Accept ${INR(x.asked)}</button>`}
+          <button class="btn btn-line" data-act="revise" data-id="${L.id}">Send revised bid</button><button class="btn btn-line" data-act="callbroker" data-id="${L.id}">Call the broker</button><button class="btn btn-ghost" data-act="rejectask" data-id="${L.id}">Reject</button></div>` : ''}</div>`;
+    }
+    if (x.status === 'call') out += `<div class="thr"><div class="thr-h"><span class="b2">Accepted on a call at ${INR(x.price)}</span><span class="pill p-green">Recorded by Placement</span></div><div class="s2" style="margin-top:4px">LS_N_0068 in app: Bid accepted, load memo next. The load memo is his written confirmation.</div></div>`;
+    return out;
+  }).join('');
+  const prev = `<div class="card"><div class="card-h"><h3>What the shipper sees</h3></div><div class="card-b">${waBid(L, o)}</div></div>`;
+  return `<div class="g2"><div class="card"><div class="card-h"><h3>Bid and negotiation thread</h3></div><div class="card-b" style="padding-top:6px">${thread}</div></div><div style="display:flex;flex-direction:column;gap:20px">${contact}${prev}</div></div>`;
+}
+
+/* ---------- tab: truck ---------- */
+function memoReady(L){
+  const o = lastOffer(L);
+  const rateOk = o && ['accepted','call'].includes(o.status);
+  const tOk = o && L.brokers.some(r => r.id === o.broker && truckOk(r.truck) && r.truck.no === o.truck) || (L.truckHand);
+  const dlOk = L.driver && L.driver.sarathi !== 'fail' && (L.driver.sarathi === 'ok' || L.driver.hand);
+  const drvOk = L.driver && L.driver.name && L.driver.mobile;
+  const phOk = L.driver && L.driver.photos;
+  return {rateOk, truckOk:tOk, dlOk, drvOk, phOk, all: rateOk && tOk && dlOk && drvOk && phOk};
+}
+function tabTruck(L){
+  const o = lastOffer(L);
+  if (!o || !['accepted','call'].includes(o.status)) return `<div class="card"><div class="empty">${ic('truck')}<h3>Truck and driver open once the shipper accepts Loadsmart's bid</h3><p>The broker then gets LS_N_0107, Vehicle confirmed at the agreed rate, with a form for driver details.</p></div></div>`;
+  const row = L.brokers.find(r => r.id === o.broker), t = row.truck, br = B(o.broker), rd = memoReady(L);
+  const chk = [['RC','rc'],['Fitness','fit'],['Insurance','ins'],['PUCC','pucc'],['National permit','np'],['Road tax','tax']];
+  const truckCard = `<div class="card"><div class="card-h"><h3>Truck</h3><span class="sp"></span>${canAct(L)&&active(L)?`<button class="btn btn-line btn-sm" data-act="chgtruck" data-id="${L.id}">${ic('swap')}Change truck</button>`:''}</div><div class="card-b">
+    <div style="display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-bottom:12px"><span class="plate" style="font-size:15px">${t.no}</span><span>${L.ttype}</span><span class="s2">Broker: ${esc(br.name)}</span></div>
+    <div class="vgrid">${chk.map(([l,k]) => `<div class="vc"><div class="l"><i></i>${l}</div><div class="v">${t.checks[k]}</div></div>`).join('')}</div>
+    <div class="src ${t.vahan==='hand'?'hand':''}">${ic(t.vahan==='hand'?'hand':'shield')}${t.vahan==='hand' ? 'Verified by hand · ' + MEM(t.handBy).name + ' · ' + esc(t.handNote) : 'Vahan · fetched ' + fmtT(t.fetched,true) + ' · owner ' + esc(t.owner)}</div></div></div>`;
+  const d = L.driver;
+  const drvCard = `<div class="card"><div class="card-h"><h3>Driver</h3><span class="sp"></span>${canAct(L)&&active(L)?`<button class="btn ${d?'btn-line':'btn-pri'} btn-sm" data-act="driver" data-id="${L.id}">${d?'Edit driver':'Enter driver'}</button>`:''}</div><div class="card-b">
+    ${d ? `<div class="kv"><div class="k"><div class="l">Name</div><div class="v">${esc(d.name)}</div></div><div class="k"><div class="l">Mobile</div><div class="v">${d.mobile}</div></div><div class="k"><div class="l">DL number</div><div class="v mono">${d.dl}</div></div>
+      <div class="k"><div class="l">Date of birth</div><div class="v">${d.dob.split('-').reverse().join('/')}</div></div><div class="k"><div class="l">Licence class</div><div class="v">${d.klass} ${d.fits?'<span class="s2">· fits the truck</span>':''}</div></div><div class="k"><div class="l">Valid till</div><div class="v">${d.valid}</div></div></div>
+      ${d.sarathi==='fail' ? `<div class="alert red" style="margin:12px 0 0">${ic('ban')}<div><b>Sarathi: ${esc(d.failReason)}.</b> This blocks the memo. LS_N_0108B, Driver can't be used, went to the broker automatically with a Send new driver form. Or enter another driver yourself.</div></div>` : ''}
+      <div class="src ${d.hand?'hand':''}" ${d.sarathi==='fail'?'style="display:none"':''}>${ic(d.hand?'hand':'shield')}${d.hand ? 'Verified by hand · '+MEM(d.handBy).name+' · '+esc(d.handNote) : 'Sarathi · verified · name on DL matches'} · details from ${esc(d.from)}</div>
+      <div class="s2" style="margin-top:8px">${d.photos?'DL front and back photos are in. They go on page 2 of the load memo.':'DL front and back photos are missing. The memo can\'t go without them.'}</div>`
+    : `<div class="alert amber" style="margin:0">${ic('clock')}<div>Waiting for ${esc(br.person)} to send driver details on the form in LS_N_0107 (sent ${ago(L.driverAsk||CLOCK)}). The form asks for name, mobile and DL front and back photos. A reminder goes automatically at 15 minutes; call him at 30.</div></div>`}</div></div>`;
+  const ck = [['Rate agreed with shipper', rd.rateOk],['Truck cleared on Vahan', rd.truckOk],['DL verified on Sarathi', rd.dlOk],['Driver name and mobile entered', rd.drvOk],['DL front and back photos in', rd.phOk]];
+  const side = `<div class="card"><div class="card-h"><h3>Before the memo can go</h3></div><div class="card-b" style="padding-top:8px"><ul class="ck">${ck.map(([t,ok]) => `<li class="${ok?'y':'n'}">${ic(ok?'checkc':'clock')}${t}</li>`).join('')}</ul>
+     ${canAct(L) && L.status==='truckdriver' ? `<button class="btn btn-pri" style="width:100%;margin-top:12px" data-act="sendmemo" data-id="${L.id}" ${rd.all?'':'disabled'}>${ic('send')}Send load memo</button>` : ''}</div></div>
+     <div class="card"><div class="card-h"><h3>For Tracking</h3></div><div class="card-b"><dl class="kvl"><dt>Driver app</dt><dd>${d?'Not installed · LS_N_0128 carries the app link':'—'}</dd><dt>SIM consent</dt><dd>${d?'Valid till Aug 2027':'—'}</dd></dl></div></div>`;
+  return `<div class="g2"><div style="display:flex;flex-direction:column;gap:20px">${truckCard}${drvCard}</div><div style="display:flex;flex-direction:column;gap:20px">${side}</div></div>`;
+}
+
+/* ---------- tab: memo ---------- */
+function tabMemo(L){
+  const o = lastOffer(L), m = L.memo, d = L.driver;
+  if (!m && L.status !== 'truckdriver') return `<div class="card"><div class="empty">${ic('file')}<h3>No load memo yet</h3><p>The memo is sent once the rate is agreed and the truck and driver are verified.</p></div></div>`;
+  const paper = `<div class="memo"><div class="mh"><span class="b2">Load memo · ${L.id}</span><span class="pill p-grey nodot">Version ${m?m.v:1}</span><span class="sp"></span>${m?`<span class="pill ${({sent:'p-blue',expired:'p-red',accepted:'p-green',withdrawn:'p-grey',rejected:'p-red'})[m.status]}">${({sent:'Sent',expired:'Expired',accepted:'Accepted',withdrawn:'Withdrawn',rejected:'Rejected'})[m.status]}</span>`:'<span class="pill p-grey">Draft</span>'}</div>
+    <dl><dt>Shipper</dt><dd>${esc(L.shipper)}</dd><dt>From</dt><dd>${addrHTML(L.from)}</dd><dt>To</dt><dd>${addrHTML(L.to)}</dd><dt>Reporting</dt><dd>${fmtT(L.report,true)}</dd><dt>Truck and goods</dt><dd>${L.ttype} · ${esc(L.goods)} · ${L.tons} MT</dd>
+    <dt>Truck number</dt><dd>${o?`<span class="plate">${o.truck}</span>`:'—'}</dd><dt>Driver</dt><dd>${d?esc(d.name)+' · '+d.mobile:'<span class="s2">Pending</span>'}</dd><dt>DL number</dt><dd>${d?`<span style="font-family:var(--f-mono)">${d.dl}</span>`:'—'}</dd><dt>Page 2</dt><dd>${d&&d.photos?'DL photo, front and back':'<span class="s2">DL photos pending</span>'}</dd>
+    <dt>Rate</dt><dd>${o?INR(o.price):'—'}</dd><dt>Advance and balance</dt><dd>${L.adv}% advance · balance by ${L.balBy} · ${L.credit} days credit</dd></dl></div>`;
+  let status = '';
+  if (m){
+    const left = m.expires - CLOCK;
+    status = `<dl class="kvl"><dt>Sent</dt><dd>${fmtT(m.sent)}</dd><dt>Delivered</dt><dd>${fmtT(m.delivered)}</dd><dt>Read</dt><dd>${m.read!=null?fmtT(m.read):'Not yet'}</dd><dt>Expires</dt><dd>${fmtT(m.expires)} ${m.status==='sent'?cd(left):''}</dd><dt>Reminder</dt><dd>${m.status==='sent'?fmtT(m.reminder)+' (20 min left)':'—'}</dd></dl>`;
+  }
+  let acts = '';
+  if (canAct(L)){
+    if (m && m.status === 'sent') acts = `<div class="btnrow" style="margin-top:14px"><button class="btn btn-line" data-act="markconf" data-id="${L.id}">Mark confirmed by shipper</button><button class="btn btn-ghost" data-act="withdraw" data-id="${L.id}">Withdraw memo</button></div><div class="s2" style="margin-top:8px">Mark confirmed needs a logged call with the shipper on this load.</div>`;
+    if (m && m.status === 'expired') acts = `<div class="alert red" style="margin:14px 0 0">${ic('clock')}<div>Expired ${ago(m.expires)}. The shipper has LS_N_0070 with “I still want the truck”.</div></div><div class="btnrow" style="margin-top:12px"><button class="btn btn-pri" data-act="resend" data-id="${L.id}">Resend memo</button><button class="btn btn-line" data-act="markconf" data-id="${L.id}">Accept on his behalf after a call</button></div>`;
+    if (!m && L.status === 'truckdriver') acts = `<button class="btn btn-pri" style="margin-top:6px" data-act="sendmemo" data-id="${L.id}" ${memoReady(L).all?'':'disabled'}>${ic('send')}Send load memo</button>${memoReady(L).all?'':'<div class="s2" style="margin-top:8px">Finish the checklist on Truck and driver first.</div>'}`;
+  }
+  const after = `<div class="card"><div class="card-h"><h3>On acceptance</h3></div><div class="card-b" style="padding-top:8px"><ul class="ck">${[['LS_N_0110 Confirmed, send the truck, to the broker'],['LS_N_0109 Truck requirement closed, to every other broker who got the request'],...(L.own.length?[['LS_N_0122 Truck requirement closed, to the shipper\'s own transporters']]:[]),['LS_N_0071 Truck assigned, to the shipper in app and by email'],['LS_N_0128 New trip to the driver, plus LS_N_0127 consent SMS if none is on file'],['Load moves to Truck assigned and to Tracking'],['Bidding closes; Brokers and bids turns read only']].map(([t]) => `<li class="${m&&m.status==='accepted'?'y':'n'}">${ic(m&&m.status==='accepted'?'checkc':'clock')}${t}</li>`).join('')}</ul></div></div>`;
+  return `<div class="g2"><div class="card"><div class="card-h"><h3>Memo as the shipper sees it</h3><span class="sp"></span><span class="s2">PDF sent with LS_N_0069</span></div><div class="card-b">${paper}${o?`<div style="margin-top:16px">${waMemo(L, o, d, m?m.v:1)}</div>`:''}</div></div>
+    <div style="display:flex;flex-direction:column;gap:20px"><div class="card"><div class="card-h"><h3>Delivery and expiry</h3></div><div class="card-b">${status || '<span class="s2">Not sent yet. Expires 1 hour after sending.</span>'}${acts}</div></div>${after}</div></div>`;
+}
+
+/* ---------- tab: timeline ---------- */
+function tabTimeline(L){
+  const kinds = {All:null, Calls:'call', WhatsApp:'wa', Bids:'bid', Shipper:'ship', System:'sys'};
+  const list = L.events.filter(e => !kinds[TLF] || e.kind === kinds[TLF]).slice().sort((a,b) => b.at - a.at);
+  const dot = {call:'blue', wa:'teal', bid:'wait', ship:'ok', sys:''};
+  return `<div class="card"><div class="card-h"><h3>Timeline</h3><span class="sp"></span><div class="seg-tabs" role="group" aria-label="Filter timeline">${Object.keys(kinds).map(k => `<button class="${TLF===k?'on':''}" data-act="tlf" data-k="${k}">${k}</button>`).join('')}</div>${canAct(L)&&active(L)?`<button class="btn btn-line btn-sm" data-act="logcall" data-id="${L.id}">${ic('phone')}Log a call</button>`:''}</div>
+    <div class="card-b">${list.length?`<ul class="tl">${list.map(e => `<li><span class="dt ${dot[e.kind]}"></span><div class="t1">${esc(e.t)}</div><div class="t2">${fmtT(e.at,true)} · ${esc(e.by)}</div></li>`).join('')}</ul>`:'<p class="s2">Nothing in this filter.</p>'}</div></div>`;
+}
+
+/* ---------- alerts ---------- */
+function alerts(){
+  const out = [];
+  LOADS.forEach(L => {
+    const mine = isSA() || L.owner === SEAT;
+    if (!L.owner && active(L)) out.push({c:'g', l:L, t:`Unclaimed · ${L.shipper} · posted ${ago(L.posted)}`, b:'Claim', act:'claim'});
+    if (!mine) return;
+    if (L.status === 'floor') out.push({c:'a', l:L, t: isSA() ? `Approve ${INR(L.floorReq.price)}? Margin ${pct(mOnPrice(L.floorReq.price,L.floorReq.rate))} · ${MEM(L.floorReq.by).name}` : `Below-floor price waiting with Super Admin`, b: isSA() ? 'Review' : 'Open', act: isSA() ? 'floorreview' : 'open'});
+    if (isSA()) return;
+    if (L.status === 'negotiating') out.push({c:'r', l:L, t:`${L.contact.name} asked for ${INR(lastOffer(L).asked)} · call needed`, b:'Call', act:'open', tab:'shipper'});
+    if (L.status === 'memosent' && L.memo.expires - CLOCK <= 40) out.push({c:'a', l:L, t:`Memo expires in ${dur(L.memo.expires-CLOCK)}`, b:'Open', act:'open', tab:'memo'});
+    if (L.status === 'memoexpired') out.push({c:'r', l:L, t: L.wantTapped ? 'Shipper still wants the truck · waiting for the broker (MEMO-01)' : 'Memo expired · shipper confirmation needed', b:'Open', act:'open', tab:'memo'});
+    if (L.truckGone && L.status === 'collecting') out.push({c:'r', l:L, t:'Broker says the truck is not available · pick another bid', b:'Open', act:'open', tab:'brokers'});
+    if (L.noTruckAsked && active(L)) out.push({c:'a', l:L, t:'Bidding closes in 15 minutes with no truck · call the shipper', b:'Open', act:'open', tab:'brokers'});
+    if (L.status === 'collecting'){ const b = bestRow(L); if (b) out.push({c:'b', l:L, t:`Best broker bid ${INR(lastRate(b))} · ready to review`, b:'Open', act:'open', tab:'brokers'});
+      const u = L.brokers.filter(r => r.sent === 'unread').length; if (u) out.push({c:'a', l:L, t:`${u} broker${u>1?'s':''} unread 30 minutes · moved to call list`, b:'Call list', act:'open', tab:'brokers', bf:'call'}); }
+    if (L.status === 'truckdriver' && !L.driver) out.push({c:'a', l:L, t:'Driver details not in 30 minutes after LS_N_0107', b:'Open', act:'open', tab:'truck'});
+  });
+  return out;
+}
+
+/* ---------- drawer / pop / toast ---------- */
+function openDrawer(h, sub, body, foot){
+  $('#drawer').innerHTML = `<div class="dr-h"><div><h2 id="dr-t">${h}</h2>${sub?`<p>${sub}</p>`:''}</div><span class="sp"></span><button class="ico-btn" data-act="close" aria-label="Close">${ic('x')}</button></div><div class="dr-b">${body}</div>${foot?`<div class="dr-f">${foot}</div>`:''}`;
+  $('#drawer').classList.add('on'); $('#scrim').classList.add('on');
+  setTimeout(() => { const f = $('#drawer .dr-b input, #drawer .dr-b select, #drawer .dr-b textarea'); if (f) f.focus(); }, 60);
+}
+function closeDrawer(){ $('#drawer').classList.remove('on'); $('#scrim').classList.remove('on'); }
+let toastT;
+function toast(msg){ const t = $('#toast'); t.innerHTML = `<span>${msg}</span><button data-act="toastx">Dismiss</button>`; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 4200); }
+function pop(anchor, html){
+  const p = $('#pop'); p.innerHTML = html; p.classList.add('on');
+  const r = anchor.getBoundingClientRect();
+  p.style.top = (window.scrollY + r.bottom + 6) + 'px';
+  p.style.left = Math.min(window.scrollX + r.left, window.scrollX + window.innerWidth - 280) + 'px';
+}
+const closePop = () => $('#pop').classList.remove('on');
+const fld = (id, label, input, req, hint) => `<div class="fld" id="f-${id}"><label for="${id}">${label}${req?'<span class="req-star">*</span>':''}</label>${input}${hint?`<div class="hint">${hint}</div>`:''}<div class="err-m">This is required.</div></div>`;
+const sel = (id, opts, ph) => `<select id="${id}">${ph?`<option value="">${ph}</option>`:''}${opts.map(o => `<option>${esc(o)}</option>`).join('')}</select>`;
+const val = id => { const e = document.getElementById(id); return e ? e.value.trim() : ''; };
+function need(ids){ let ok = true; ids.forEach(id => { const f = document.getElementById('f-'+id); const bad = !val(id); if (f) f.classList.toggle('err', bad); if (bad) ok = false; }); return ok; }
+function tick(m){ CLOCK += (m||1); }
+function rerender(){ shell(); route(); }
+
+/* ---------- WhatsApp previews: copy is verbatim from 'Load flow notifications by stage' ---------- */
+function waMsg(id, text, buttons, hdr, note){
+  const body = esc(text).replace(/\*([^*\n]+)\*/g,'<b>$1</b>').split('\n').map(l => l ? `<p>${l}</p>` : '<p class="gp"></p>').join('');
+  return `<div class="wa"><div class="wh">WhatsApp · ${id}</div><div class="bub">${hdr?`<div class="hdoc"><span class="pdf">PDF</span><div><b>${esc(hdr[0])}</b><small>${esc(hdr[1])}</small></div></div>`:''}${body}</div>${buttons&&buttons.length?`<div class="bts">${buttons.map(b => `<span>${esc(b)}</span>`).join('')}</div>`:''}${note?`<div class="s2" style="margin-top:8px">${note}</div>`:''}</div>`;
+}
+const addrLine = a => `${a.area}, ${a.city} ${a.pin}`;
+function waRateReq(L){
+  return waMsg('LS_N_0105', `📋 *Rate request for your lane*\n\nAs per your lane preferences with Loadsmart, here are the load details:\n\n📍 From: ${addrLine(L.from)}\n🟢 To: ${addrLine(L.to)}\n🚛 Truck: ${L.ttype}\n📦 Goods: ${L.goods}, ${L.pack}\n📏 ODC: *${L.odc?'Yes, over-dimensional cargo':'No'}*\n🗓️ Reporting: ${fmtT(L.report,true)}${L.slot?`\n⏰ Delivery: ${L.slot}`:''}\n⏳ Bidding closes: *${fmtT(closeAt(L),true)}*\n📝 Note: ${L.note ? L.note.replace(/\n/g,'; ') : 'None'}\n\nTap Give rate to send your rate.`, ['Give rate','Reject']);
+}
+function waBid(L, o){
+  return waMsg('LS_N_0067', `🚚 *Loadsmart's bid for your load*\n\n📍 ${L.from.city} → ${L.to.city}\n🚛 Truck: *${o.truck}* (${L.ttype})\n🗓️ Reporting: ${fmtT(L.report,true)}\n💰 Rate: *${INR(o.price)}*\n\nAccept it and we'll send the load memo.`, ['Accept','Negotiate','Reject'], null, 'Negotiate opens a price form; his price lands here and he is told “Our representative will call you shortly.” The broker is never named. No reminder: call if he doesn\'t answer.');
+}
+function waMemo(L, o, d, v){
+  return waMsg('LS_N_0069', `📄 *Your load memo is ready*\n\n📍 ${L.from.city} → ${L.to.city}\n🚛 Truck: *${o.truck}*\n👤 Driver: ${d?d.name:'—'}\n📞 Mobile: ${d?d.mobile:'—'}\n🪪 DL: ${d?d.dl:'—'} (photo in the memo above)\n💰 Rate: *${INR(o.price)}*\n\n⏰ Accept by *${fmtT(L.memo?L.memo.expires:CLOCK+60)}* to confirm the truck.`, ['Accept memo','Reject memo'], [`Load memo ${L.id}.pdf`, '2 pages · page 2: driver\'s DL, front and back'], v>1 ? 'A new version is titled “Accept the updated load memo”; buttons on older versions stop working.' : '');
+}
+// helper: every bid acceptance tells the shipper (LS_N_0068, in app) and the broker (LS_N_0107)
+function onBidAccepted(L, o){
+  ev(L, 'LS_N_0068 to the shipper in app: Bid accepted, load memo next', 'Auto', 'ship');
+  ev(L, `LS_N_0107 to ${B(o.broker).name}: Vehicle confirmed at ${INR(o.rate)}, send driver details`, 'Auto', 'wa');
+}
+
+/* ---------- drawers ---------- */
+function drSendReq(L){
+  const pre = L.brokers.every(r => ['none','notopted'].includes(r.sent));
+  const targets = pre ? L.brokers.filter(r => r.sent === 'none' && B(r.id).opted) : L.brokers.filter(r => r.tick && B(r.id).opted);
+  const callOnly = L.brokers.filter(r => !B(r.id).opted);
+  openDrawer('Send rate request', `ADM-PLC-020 · ${L.id}`, `
+    <div class="kv" style="grid-template-columns:repeat(3,1fr)"><div class="k"><div class="l">On WhatsApp</div><div class="v">${targets.length} broker${targets.length===1?'':'s'}</div></div><div class="k"><div class="l">Call only</div><div class="v">${callOnly.length}</div></div><div class="k"><div class="l">Bidding closes</div><div class="v">${fmtT(closeAt(L))}</div></div></div>
+    <div class="sub-h">What brokers get</div>
+    ${waRateReq(L)}
+    <div class="s2" style="margin-top:8px">Addresses carry area, city and pin only. No rate, advance, shipper name or load ID. Give rate opens a form: rate required, truck number optional. Unread after 30 minutes moves the broker to the call list.</div>
+    <div class="sub-h">Sending to</div>${targets.map(r => `<div class="pick" style="cursor:default"><div class="lbl"><div class="b2">${esc(B(r.id).name)}</div><div class="s2">${esc(B(r.id).person)} · ${B(r.id).phone}</div></div><span class="pill p-green nodot">Opted in</span></div>`).join('') || '<p class="s2">Tick brokers on the table first.</p>'}
+    ${callOnly.length?`<div class="sub-h">Call list</div>${callOnly.map(r => `<div class="pick" style="cursor:default"><div class="lbl"><div class="b2">${esc(B(r.id).name)}</div><div class="s2">${B(r.id).phone}</div></div><button class="btn btn-line btn-sm" data-act="copy" data-txt="${B(r.id).phone}">${ic('copy')}Copy</button></div>`).join('')}`:''}`,
+    `<button class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-pri" data-act="dosendreq" data-id="${L.id}" ${targets.length?'':'disabled'}>${ic('send')}Send to ${targets.length} broker${targets.length===1?'':'s'}</button>`);
+}
+function drAddBroker(L){
+  const ids = Object.keys(BROKERS);
+  const rowsHTML = q => ids.filter(id => !q || (B(id).name+' '+B(id).person+' '+B(id).city+' '+B(id).lanes.join(' ')+' '+B(id).phone).toLowerCase().includes(q.toLowerCase())).map(id => {
+    const on = L.brokers.some(r => r.id === id), br = B(id), fit = br.lanes.some(x => x.startsWith(L.from.state)) ? 'Lane claimed' : br.types.includes(L.ttype) ? 'Truck type only' : 'Other lane';
+    return `<label class="pick ${on?'off':''}"><input type="checkbox" name="ab" value="${id}" ${on?'checked disabled':''}><div class="lbl"><div class="b2">${esc(br.name)}</div><div class="s2">${esc(br.person)} · ${esc(br.city)} · ${fit} · ${br.placed} placed · ★ ${br.rating}</div></div>${br.opted?'':'<span class="pill p-amber nodot">Call only</span>'}${on?'<span class="s2">On this load</span>':''}</label>`;
+  }).join('');
+  openDrawer('Add broker', `ADM-PLC-025 · onboarded brokers only`, `<label class="search" style="width:100%">${ic('search')}<span class="sr">Search brokers</span><input id="abq" placeholder="Name, person, city, lane or phone"></label><div id="abl" style="margin-top:6px">${rowsHTML('')}</div>`,
+    `<button class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-line" data-act="doadd" data-id="${L.id}" data-send="0">Add without sending</button><button class="btn btn-pri" data-act="doadd" data-id="${L.id}" data-send="1">Add and send request</button>`);
+  $('#abq').addEventListener('input', e => { $('#abl').innerHTML = rowsHTML(e.target.value); });
+}
+function drBroker(id){
+  const br = B(id), ts = TSALES[br.ts];
+  openDrawer(esc(br.name), 'ADM-PLC-026 · broker detail', `
+    <dl class="kvl"><dt>Contact</dt><dd>${esc(br.person)} · ${br.phone}</dd><dt>City</dt><dd>${esc(br.city)}</dd><dt>Rating</dt><dd>★ ${br.rating}</dd><dt>Loads placed with Loadsmart</dt><dd>${br.placed}</dd><dt>Memo rejections, 90 days</dt><dd>${br.rej90}</dd><dt>Advance %</dt><dd>${br.adv}%</dd><dt>Average delay at reporting</dt><dd>${br.delay}</dd><dt>WhatsApp</dt><dd>${br.opted?'Opted in':'Not opted in · call only'}</dd><dt>Onboarded</dt><dd>${br.since}</dd></dl>
+    <div class="sub-h">Lanes claimed</div><p style="margin:4px 0 0">${br.lanes.join(' · ')}</p>
+    <div class="sub-h">Truck types</div><p style="margin:4px 0 0">${br.types.join(' · ')}</p>
+    <div class="sub-h">Onboarded by</div><div class="pick" style="cursor:default"><div class="lbl"><div class="b2">${esc(ts.name)}</div><div class="s2">${esc(ts.role)} · ${ts.phone}</div></div><button class="btn btn-line btn-sm" data-act="copy" data-txt="${ts.phone}">${ic('copy')}Copy</button></div>
+    ${br.note?`<div class="sub-h">Note from Approval</div><p style="margin:4px 0 0">${esc(br.note)}</p>`:''}`, '');
+}
+function drLogCall(L, bid){
+  const parties = L.brokers.map(r => B(r.id).name);
+  openDrawer('Log a call', `ADM-PLC-021 · ${L.id} · no dialler, call from your phone`, `
+    ${fld('lc-w','Spoke with', sel('lc-w', ['Broker','Shipper','Shipper sales','Trucker sales'].concat(L.status==='accepted'?['Driver']:[])), true)}
+    ${fld('lc-p','Broker', sel('lc-p', parties, 'Choose broker'), false)}
+    ${fld('lc-o','Outcome', sel('lc-o', ['Picked up','Rate agreed','No change','Not interested','No answer','Busy','Switched off','Wrong number']), true)}
+    <div class="row2">${fld('lc-r','Rate (₹)', '<input id="lc-r" type="text" inputmode="numeric" placeholder="e.g. 37800">', false, 'Saved as his bid. No WhatsApp goes to him; he gave it on the call.')}${fld('lc-t','Truck number', '<input id="lc-t" type="text" placeholder="e.g. PB11 AB 1234">', false, 'Vahan checks it on save.')}</div>
+    <div id="lc-live" class="s2" style="margin-top:8px"></div>
+    ${fld('lc-n','What was discussed', '<textarea id="lc-n" placeholder="Truck position, rate, driver, timing"></textarea>', true)}
+    ${fld('lc-c','Call back', sel('lc-c', ['No','15 min','30 min','1 h']), false)}`,
+    `<button class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-pri" data-act="dologcall" data-id="${L.id}">Save call</button>`);
+  if (bid) $('#lc-p').value = B(bid).name;
+  const live = () => { const r = +val('lc-r').replace(/\D/g,''), p = L.brokers.find(x => B(x.id).name === val('lc-p'));
+    if (!r || !p){ $('#lc-live').textContent = ''; return; }
+    const prevR = lastRate(p), m = mOnBid(L, r), pos = 1 + ranked(L).filter(x => x !== p && lastRate(x) < r).length;
+    $('#lc-live').innerHTML = `Previous ${prevR?INR(prevR):'none'} · margin at shipper price ${m!=null?`<span class="mg ${mCls(m)}">${pct(m)}</span>`:'—'} · new rank P${pos}`; };
+  $('#lc-r').addEventListener('input', live); $('#lc-p').addEventListener('change', live);
+}
+function drShipCall(L){
+  const o = lastOffer(L);
+  openDrawer('Log shipper call', `ADM-PLC-021 · ${esc(L.contact.name)} · ${L.contact.phone}`, `
+    ${fld('sc-o','Outcome', sel('sc-o', ['Accepted at a revised rate','Accepted our bid','Rejected our bid','No change','No answer']), true)}
+    ${fld('sc-r','Agreed rate (₹)', `<input id="sc-r" type="text" inputmode="numeric" placeholder="${o?o.price:''}">`, false, 'Only for Accepted at a revised rate. Checked against the floor as you type.')}
+    <div id="sc-live" class="s2" style="margin-top:8px"></div>
+    ${fld('sc-n','What was said', '<textarea id="sc-n"></textarea>', true)}
+    <div class="alert blue" style="margin-top:16px">${ic('wa')}<div>Recording his acceptance sends LS_N_0068 to him in app (Bid accepted, load memo next) and LS_N_0107 to the broker. If he wants it in writing first, use Send revised bid instead: that goes as a new LS_N_0067.</div></div>`,
+    `<button class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-pri" data-act="doshipcall" data-id="${L.id}">Save call</button>`);
+  $('#sc-r').addEventListener('input', () => { const r = +val('sc-r').replace(/\D/g,''); if (!r || !o){ $('#sc-live').textContent=''; return; } const m = mOnPrice(r, o.rate);
+    $('#sc-live').innerHTML = `Margin at ${INR(r)}: <span class="mg ${mCls(m)}">${pct(m)}</span>${m < SET.floor ? ` · below the floor; this goes to Super Admin. Lowest allowed ${INR(floorPrice(o.rate))}` : ''}`; });
+}
+function drNotLowest(L, rowId, price){
+  const p1 = ranked(L)[0], row = L.brokers.find(r => r.id === rowId);
+  openDrawer('Send a bid that is not the lowest', `ADM-PLC-023 · ${L.id}`, `
+    <div class="alert amber">${ic('alert')}<div>P1 is <b>${esc(B(p1.id).name)}</b> at ${INR(lastRate(p1))}${p1.truck?'':' (no truck number yet)'}. You picked ${esc(B(row.id).name)} at ${INR(lastRate(row))}.</div></div>
+    ${fld('nl-r','Reason', sel('nl-r', ['Truck too far from pickup','Broker denied on call','Poor past service on this lane','Broker not reachable','Other'], 'Choose a reason'), true)}
+    ${fld('nl-n','Note', '<textarea id="nl-n"></textarea>', false)}
+    <div class="sum" style="margin-top:16px"><dl class="kvl" style="padding:10px 0"><dt>Price to shipper</dt><dd>${INR(price)}</dd><dt>Margin</dt><dd><span class="mg ${mCls(mOnPrice(price,lastRate(row)))}">${pct(mOnPrice(price,lastRate(row)))}</span></dd><dt>Truck</dt><dd><span class="plate">${row.truck.no}</span></dd></dl></div>`,
+    `<button class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-pri" data-act="donotlowest" data-id="${L.id}" data-b="${rowId}" data-p="${price}">${ic('send')}Send to shipper</button>`);
+}
+function drFloor(L, price, rate, source){
+  const m = mOnPrice(price, rate);
+  openDrawer('Price below the floor', `ADM-PLC-028 · ${L.id}`, `
+    <div class="kv"><div class="k"><div class="l">Price</div><div class="v">${INR(price)}</div></div><div class="k"><div class="l">Broker rate</div><div class="v">${INR(rate)}</div></div><div class="k"><div class="l">Margin</div><div class="v"><span class="mg r">${pct(m)}</span></div></div></div>
+    <p class="s2" style="margin:10px 0 0">Floor is ${pct(SET.floor)}. Lowest shipper price this rate allows: <b>${INR(floorPrice(rate))}</b>. If Super Admin hasn't answered when bidding closes, call the shipper.</p>
+    ${fld('fl-n','Note for Super Admin', '<textarea id="fl-n" placeholder="Why this price is worth taking"></textarea>', true)}`,
+    `<button class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-line" data-act="callbroker" data-id="${L.id}">Call the broker first</button><button class="btn btn-pri" data-act="dofloor" data-id="${L.id}" data-p="${price}" data-r="${rate}" data-s="${source}">${ic('shield')}Send to Super Admin</button>`);
+}
+function drFloorReview(L){
+  const f = L.floorReq;
+  openDrawer('Below-floor approval', `${L.id} · requested by ${MEM(f.by).name} ${ago(f.at)}`, `
+    <div class="kv"><div class="k"><div class="l">Shipper price</div><div class="v">${INR(f.price)}</div></div><div class="k"><div class="l">Broker rate</div><div class="v">${INR(f.rate)}</div></div><div class="k"><div class="l">Margin</div><div class="v"><span class="mg r">${pct(mOnPrice(f.price,f.rate))}</span></div></div></div>
+    <div class="sub-h">Note</div><p style="margin:4px 0 0;max-width:60ch">${esc(f.note)}</p>
+    <div class="sub-h">Load</div><p style="margin:4px 0 0">${esc(L.shipper)} · ${L.from.city} → ${L.to.city} · ${L.ttype} · reporting ${fmtT(L.report,true)}</p>
+    ${fld('fr-n','Reason (needed to reject)', '<textarea id="fr-n"></textarea>', false)}`,
+    `<button class="btn btn-ghost" data-act="close">Later</button><button class="btn btn-dgr" data-act="dofr" data-id="${L.id}" data-ok="0">Reject</button><button class="btn btn-grn" data-act="dofr" data-id="${L.id}" data-ok="1">Approve ${INR(f.price)}</button>`);
+}
+function drExtend(L){
+  const latest = L.report;
+  openDrawer('Extend bidding', `ADM-PLC-024 · never past the reporting time`, `
+    <div class="kv"><div class="k"><div class="l">Closes now</div><div class="v">${fmtT(closeAt(L))}</div></div><div class="k"><div class="l">Truck reports</div><div class="v">${fmtT(L.report)}</div></div><div class="k"><div class="l">Latest allowed</div><div class="v">${fmtT(latest)}</div></div></div>
+    <div class="fld" style="margin-top:16px"><div class="lab">New close<span class="req-star">*</span></div><div class="radios">${[15,30,45,60].map((m,i) => `<label><input type="radio" name="ext" value="${m}" ${i===1?'checked':''}>+${m===60?'1 h':m+' min'}</label>`).join('')}</div></div>
+    <div class="row2">${fld('ex-d','New reporting date (optional)', `<input id="ex-d" type="date">`, false)}${fld('ex-t','New reporting time', `<input id="ex-t" type="time">`, false)}</div>
+    <div class="hint">Only when the shipper agreed a later truck on a call. Nothing goes to the shipper; brokers get PLC-04 Load details updated instead of PLC-03.</div>
+    ${fld('ex-r','Reason', sel('ex-r', ['Shipper asked for more time','Few bids on this lane','Brokers confirming trucks','Other'], 'Choose a reason'), true)}
+    <div class="alert blue" style="margin-top:16px">${ic('wa')}<div>PLC-03 Rate deadline extended goes to every broker who got the request, with the old and new close time and a Give or update rate button. A cut made from it counts as one of his 3.</div></div>`,
+    `<button class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-pri" data-act="doextend" data-id="${L.id}">Apply extension</button>`);
+}
+function drLost(L){
+  const b = bestRow(L);
+  openDrawer('Mark load lost', `ADM-PLC-027 · no message is sent`, `
+    ${fld('ml-r','Reason', sel('ml-r', ['No truck found before bidding closed','Placed with the shipper\'s own transporter','Shipper\'s price too low for this lane','Shipper cancelled the load','Other'], 'Choose a reason'), true)}
+    ${fld('ml-n','Additional notes', '<textarea id="ml-n"></textarea>', false)}
+    <div class="sum" style="margin-top:16px"><dl class="kvl" style="padding:10px 0"><dt>Shipper price</dt><dd>${L.sprice?INR(L.sprice):'Ask for quotes'}</dd><dt>Best broker rate</dt><dd>${b?INR(lastRate(b)):'No bids'}</dd><dt>Winning rate</dt><dd>Unknown</dd></dl></div>`,
+    `<button class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-red" data-act="dolost" data-id="${L.id}">Mark load lost</button>`);
+}
+function drReassign(L){
+  const others = MEMBERS.filter(m => m.role === 'Placement' && m.id !== L.owner);
+  openDrawer(isSA() ? 'Move load' : 'Reassign load', `${isSA()?'ADM-PLC-030':'ADM-PLC-031'} · ${L.id} · owner ${L.owner?MEM(L.owner).name:'none'}`, `
+    <div class="lab" style="font-size:12.5px;font-weight:600;margin-bottom:4px">Hand to</div>
+    ${others.map((m,i) => { const n = LOADS.filter(l => l.owner === m.id && active(l)).length, today = LOADS.filter(l => l.owner === m.id && active(l) && l.report < 600).length;
+      return `<label class="pick"><input type="radio" name="ra" value="${m.id}" ${i===0?'checked':''}><span class="av sm">${m.ini}</span><div class="lbl"><div class="b2">${m.name}</div><div class="s2">${n} open · ${today} reporting today</div></div></label>`; }).join('')}
+    ${isSA()?'':`<label class="pick"><input type="radio" name="ra" value="__none"><span class="av sm" style="background:var(--surface-sunken);color:var(--mute)">${ic('plus')}</span><div class="lbl"><div class="b2">Mark as unclaimed</div><div class="s2">Back to New loads for anyone to claim</div></div></label>`}
+    ${fld('ra-r','Reason', sel('ra-r', ['Balancing workload','Member on leave','Shipper relationship','Other'], 'Choose a reason'), true)}`,
+    `<button class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-pri" data-act="doreassign" data-id="${L.id}">${isSA()?'Move load':'Reassign'}</button>`);
+}
+function drContacts(L){
+  const o = lastOffer(L), br = o ? B(o.broker) : null;
+  const row = (n, r, p) => `<div class="pick" style="cursor:default"><div class="lbl"><div class="b2">${esc(n)}</div><div class="s2">${esc(r)} · ${p}</div></div><button class="btn btn-line btn-sm" data-act="copy" data-txt="${p}">${ic('copy')}Copy</button></div>`;
+  openDrawer('Contacts', `${L.id} · shown in full to every Placement member`, `
+    ${row(L.contact.name, 'Shipper · '+L.contact.role, L.contact.phone)}${row(L.ssales.name, 'Shipper sales', L.ssales.phone)}
+    ${br ? row(br.person, 'Broker · '+br.name, br.phone) + row(TSALES[br.ts].name, 'Trucker sales', TSALES[br.ts].phone) : ''}
+    ${L.driver ? row(L.driver.name, 'Driver', L.driver.mobile) : ''}
+    <p class="s2" style="margin-top:12px">There is no dialler. Call from your phone, then log the call on the load.</p>`, '');
+}
+function drDriver(L){
+  const d = L.driver || {};
+  openDrawer(L.driver ? 'Edit driver' : 'Enter driver', `Typed by Placement · Sarathi runs once DL and date of birth are in`, `
+    ${fld('dr-n','Driver name', `<input id="dr-n" type="text" value="${esc(d.name||'')}">`, true)}
+    ${fld('dr-m','Mobile', `<input id="dr-m" type="tel" value="${esc(d.mobile||'')}" placeholder="10 digits">`, true)}
+    <div class="row2">${fld('dr-dl','DL number', `<input id="dr-dl" type="text" value="${esc(d.dl||'')}">`, true)}${fld('dr-dob','Date of birth', `<input id="dr-dob" type="date" value="${esc(d.dob||'')}">`, true)}</div>
+    ${d.photos ? '<div class="s2" style="margin-top:12px">DL front and back photos are on file. Upload new ones only for a different driver.</div>' : ''}
+    <div class="row2">${fld('dr-pf','DL front photo', '<input id="dr-pf" type="file" accept="image/*,application/pdf">', !d.photos)}${fld('dr-pb','DL back photo', '<input id="dr-pb" type="file" accept="image/*,application/pdf">', !d.photos)}</div>
+    <div class="hint">Both photos go on page 2 of the load memo. The memo can't go without them.</div>
+    <div class="radios" style="margin-top:16px"><label><input type="radio" name="sr" value="ok" checked>DL valid</label><label><input type="radio" name="sr" value="fail">DL expired</label><label><input type="radio" name="sr" value="class">Class doesn't fit</label><label><input type="radio" name="sr" value="down">Sarathi down</label></div>
+    <div class="hint">Prototype only: picks what the government system returns.</div>`,
+    `<button class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-pri" data-act="dodriver" data-id="${L.id}">Verify on Sarathi</button>`);
+}
+function drChangeTruck(L){
+  const o = lastOffer(L);
+  openDrawer('Change truck', `Same broker, same rate · ${esc(B(o.broker).name)} · ${INR(o.rate)}`, `
+    <div class="kv" style="grid-template-columns:1fr 1fr"><div class="k"><div class="l">Current truck</div><div class="v"><span class="plate">${o.truck}</span></div></div><div class="k"><div class="l">Rate</div><div class="v">${INR(o.rate)}</div></div></div>
+    ${fld('ct-r','Reason', sel('ct-r', ['Broker is sending a different truck','Wrong number was entered','Truck broke down before loading','Truck failed a Vahan check','Other'], 'Choose a reason'), true)}
+    ${fld('ct-n','New truck number', '<input id="ct-n" type="text" placeholder="e.g. PB10 KX 4410">', true, 'Vahan checks it on save; body type must match the load.')}
+    ${fld('ct-d','Driver', sel('ct-d', ['Same driver','New driver with this truck']), true)}
+    <div class="fld"><div class="lab">Vahan result (prototype)</div><div class="radios"><label><input type="radio" name="vr" value="ok" checked>Cleared</label><label><input type="radio" name="vr" value="fail">Insurance expired</label><label><input type="radio" name="vr" value="down">Vahan down</label></div></div>
+    ${fld('ct-h','If Vahan is down: what you checked by hand', '<textarea id="ct-h"></textarea>', false)}
+    ${L.memo ? `<div class="alert amber" style="margin-top:16px">${ic('alert')}<div>A memo is out. A new version goes to the shipper and the old one stops working. Expiry stays at ${fmtT(L.memo.expires)}.</div></div>` : ''}`,
+    `<button class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-pri" data-act="dochgtruck" data-id="${L.id}">Change truck</button>`);
+}
+function drTruckCancel(L){
+  const o = lastOffer(L);
+  openDrawer('Truck cancelled', `ADM-PLC-029 · ${L.id} · Tracking is told and the trip stops`, `
+    <div class="pick" style="cursor:default"><div class="lbl"><div class="b2">${esc(B(o.broker).name)} <span class="plate">${o.truck}</span></div><div class="s2">Memo accepted · with Tracking</div></div></div>
+    ${fld('tc-r','Reason', sel('tc-r', ['Truck broke down before loading','Driver refused the trip','Broker gave the truck elsewhere','Truck can\'t reach on time','Other'], 'Choose a reason'), true)}
+    <div class="fld"><div class="lab">What happens next<span class="req-star">*</span></div>
+      <label class="pick"><input type="radio" name="tc" value="same" checked><div class="lbl"><div class="b2">${esc(B(o.broker).name)} sends another truck</div><div class="s2">Same rate. New truck and driver go through Vahan and Sarathi, then a new memo version.</div></div></label>
+      <label class="pick"><input type="radio" name="tc" value="back"><div class="lbl"><div class="b2">Back to Created</div><div class="s2">Collect bids again. The load carries a Recreated tag.</div></div></label></div>
+    ${fld('tc-n','Note', '<textarea id="tc-n"></textarea>', false)}`,
+    `<button class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-red" data-act="dotrkcancel" data-id="${L.id}">Mark truck cancelled</button>`);
+}
+function drAlerts(){
+  const a = alerts();
+  openDrawer('Placement alerts', `ADM-PLC-002 · ${a.length} need you`, a.length ? a.map((x,i) => `<div class="al"><span class="ad ${x.c}"></span><div class="lbl"><div class="b2">${x.l.id} · ${esc(x.l.shipper)}</div><div class="s2" style="font-size:13px;color:var(--mute)">${esc(x.t)}</div></div><button class="btn btn-line btn-sm" data-act="alertgo" data-i="${i}">${x.b}</button></div>`).join('') : `<div class="empty" style="padding:40px 10px">${ic('bell')}<h3>Nothing needs you</h3><p>New bids, shipper answers and memo events land here.</p></div>`, '');
+  window.__alerts = a;
+}
+
+/* ---------- simulate (prototype aid) ---------- */
+function simMenu(btn, L){
+  const o = lastOffer(L), items = [];
+  if (['collecting','tosend'].includes(L.status) && L.brokers.some(r => !['none','notopted'].includes(r.sent))) items.push(['simbid','A broker bids or cuts on WhatsApp']);
+  if (L.status === 'withshipper'){ items.push(['simacc','Shipper taps Accept']); items.push(['simneg','Shipper taps Negotiate']); items.push(['simrej','Shipper taps Reject']); }
+  if (L.status === 'truckdriver' && !L.driver) items.push(['simdrv','Broker sends driver details form']);
+  if (L.status === 'memosent'){ items.push(['simmacc','Shipper accepts the memo']); items.push(['simmrej','Shipper rejects the memo']); items.push(['simmexp','Memo expires']); }
+  if (L.status === 'memoexpired' && !L.wantTapped) items.push(['simwant','Shipper taps I still want the truck']);
+  if (L.status === 'memoexpired' && L.wantTapped){ items.push(['simyes','Broker: yes, truck available (MEMO-01)']); items.push(['simno','Broker: truck not available (MEMO-01)']); }
+  if (L.status === 'collecting') items.push(['simbrrej','A broker taps Reject on the request']);
+  const pre = ['tosend','collecting','withshipper','negotiating','floor','nomatch'].includes(L.status);
+  if (pre && !L.noTruckAsked) items.push(['simclose15','Clock: 15 min to close, no truck yet']);
+  if (L.noTruckAsked){ items.push(['simplaced','On your call: shipper placed it elsewhere']); items.push(['simstill','On your call: shipper still needs it']); }
+  if (['tosend','collecting'].includes(L.status) && !bidClosed(L)) items.push(['simclose','Bidding closes']);
+  if (pre) items.push(['simedit','Shipper moves reporting 1 h later']);
+  if (pre && L.own.length) items.push(['simownmemo',"Shipper accepts his own transporter's memo"]);
+  if (active(L)) items.push(['simcancel','Shipper cancels the load']);
+  pop(btn, `<div class="ph">Prototype · simulate an inbound reply</div>${items.length ? items.map(([a,t]) => `<button data-act="${a}" data-id="${L.id}">${ic('wa')}${t}</button>`).join('') : '<button disabled>Nothing to simulate at this step</button>'}`);
+}
+
+/* ---------- actions ---------- */
+function claim(L){ if (L.owner){ toast(`Claimed by ${MEM(L.owner).name}`); return; } L.owner = SEAT; tick(); ev(L,'Claimed',MEM(SEAT).name); toast(`${L.id} is yours`); }
+function sendOffer(L, rowId, price, reason){
+  const row = L.brokers.find(r => r.id === rowId), prev = lastOffer(L);
+  if (prev && ['sent','negotiate'].includes(prev.status)) prev.status = 'replaced';
+  tick(); L.offers.push({v:L.offers.length+1, price, broker:rowId, rate:lastRate(row), truck:row.truck.no, sent:CLOCK, delivered:CLOCK, read:null, status:'sent', reason});
+  L.status = 'withshipper'; SEL = null; PRICE = null;
+  ev(L, `Loadsmart's bid ${INR(price)} sent to shipper · LS_N_0067 · truck ${row.truck.no}${reason?' · not P1: '+reason:''}`, MEM(SEAT).name, 'ship');
+  TAB = 'shipper'; toast(`Bid ${INR(price)} sent to ${L.shipper}`);
+}
+const H = {
+  open:(e,el)=>{ const L = L_(el.dataset.id); TAB = el.dataset.tab || defaultTab(L); BF = 'all'; SEL = null; PRICE = null; go('#load-'+el.dataset.id); },
+  claim:(e,el)=>{ claim(L_(el.dataset.id)); rerender(); },
+  view:(e,el)=>{ VIEW = el.dataset.v; SUB = null; QK = null; route(); },
+  sub:(e,el)=>{ VIEW = 'mine'; SUB = el.dataset.f || null; QK = null; route(); },
+  qk:(e,el)=>{ QK = QK === el.dataset.k ? null : el.dataset.k; route(); },
+  tab:(e,el)=>{ TAB = el.dataset.tab; route(); },
+  bf:(e,el)=>{ BF = el.dataset.k; route(); }, tlf:(e,el)=>{ TLF = el.dataset.k; route(); },
+  tick:(e,el)=>{ const L = cur(); const r = L.brokers.find(x => x.id === el.dataset.b); if (r.sent === 'none') { r.skip = !el.checked; } r.tick = el.checked; },
+  select:(e,el)=>{ SEL = SEL === el.dataset.b ? null : el.dataset.b; PRICE = null; route(); setTimeout(()=>{ const s = $('#ptos'); if (s) s.focus(); }, 30); },
+  unselect:()=>{ SEL = null; PRICE = null; route(); },
+  bdetail:(e,el)=>drBroker(el.dataset.b),
+  sendreq:(e,el)=>drSendReq(L_(el.dataset.id)),
+  dosendreq:(e,el)=>{ const L = L_(el.dataset.id); const pre = L.brokers.every(r => ['none','notopted'].includes(r.sent)); tick(); let n = 0;
+    L.brokers.forEach(r => { if (B(r.id).opted && (pre ? (r.sent==='none' && !r.skip) : r.tick)) { if (r.sent==='none'){ r.sent = 'delivered'; r.readAt = null; } n++; r.tick = false; } });
+    if (L.status === 'tosend') L.status = 'collecting'; ev(L, `Rate request LS_N_0105 sent to ${n} broker${n===1?'':'s'}`, MEM(SEAT).name, 'wa'); closeDrawer(); toast(`Rate request sent to ${n} broker${n===1?'':'s'} on WhatsApp`); rerender(); },
+  addbroker:(e,el)=>drAddBroker(L_(el.dataset.id)),
+  doadd:(e,el)=>{ const L = L_(el.dataset.id); const ids = [...document.querySelectorAll('input[name=ab]:checked:not(:disabled)')].map(x => x.value); if (!ids.length){ toast('Tick at least one broker'); return; } tick();
+    ids.forEach(id => L.brokers.push(b(id,{readAt:null, sent: el.dataset.send==='1' && B(id).opted ? 'delivered' : (B(id).opted ? 'none' : 'notopted'), readAt:null})));
+    if (L.status === 'nomatch') L.status = el.dataset.send === '1' ? 'collecting' : 'tosend';
+    if (el.dataset.send === '1' && L.status === 'tosend') L.status = 'collecting';
+    ev(L, `Added ${ids.map(i => B(i).name).join(', ')}${el.dataset.send==='1'?' and sent the rate request':''}`, MEM(SEAT).name, 'sys'); closeDrawer(); toast(`${ids.length} broker${ids.length>1?'s':''} added`); rerender(); },
+  logcall:(e,el)=>drLogCall(L_(el.dataset.id), el.dataset.b),
+  dologcall:(e,el)=>{ if (!need(['lc-w','lc-o'])) return; const out = val('lc-o'); if (!['No answer','Busy','Switched off','Wrong number'].includes(out) && !need(['lc-n'])) return;
+    const L = L_(el.dataset.id); const who = val('lc-w'), p = L.brokers.find(x => B(x.id).name === val('lc-p')); const rate = +val('lc-r').replace(/\D/g,''), tno = val('lc-t').toUpperCase(); tick();
+    if (who === 'Broker' && p){ p.lastCall = {out, at:CLOCK, by:SEAT, note:val('lc-n')};
+      if (rate){ const wasLow = bestRow(L); p.bids.push(bid(rate, CLOCK, 'Call', SEAT)); if (p.sent === 'unread' || p.sent === 'notopted') {} ev(L, `${B(p.id).name} rate ${INR(rate)} recorded from call`, MEM(SEAT).name, 'bid'); posMsg(L); if (L.status === 'tosend') L.status = 'collecting'; }
+      if (tno){ p.truck = truck(tno, {owner:B(p.id).name, fetched:CLOCK}); ev(L, `Truck ${tno} added for ${B(p.id).name} · Vahan cleared`, 'Auto', 'sys'); } }
+    if (who === 'Shipper') L.shipperCall = true;
+    L.calls.push({who, party:p?p.id:null, out, rate:rate||null, at:CLOCK, by:SEAT, note:val('lc-n')});
+    ev(L, `Call with ${who==='Broker'&&p?B(p.id).name:who}: ${out}${val('lc-n')?' · '+val('lc-n'):''}`, MEM(SEAT).name, 'call'); closeDrawer(); toast('Call logged'); rerender(); },
+  asktruck:(e,el)=>{ const L = L_(el.dataset.id); tick(); ev(L, `PLC-01 Truck number needed to confirm sent to ${B(el.dataset.b).name}`, MEM(SEAT).name, 'wa'); toast(`Asked ${B(el.dataset.b).person} for the truck number · next nudge allowed in 10 min`); rerender(); },
+  sendship:(e,el)=>{ const L = L_(el.dataset.id); const row = L.brokers.find(r => r.id === SEL); const price = +String(PRICE).replace(/\D/g,''); if (!price) { toast('Enter the price to the shipper'); return; }
+    const m = mOnPrice(price, lastRate(row)); if (m < SET.floor) return drFloor(L, price, lastRate(row), row.id);
+    if (row.rank !== 1) return drNotLowest(L, row.id, price);
+    sendOffer(L, row.id, price); rerender(); },
+  donotlowest:(e,el)=>{ if (!need(['nl-r'])) return; const L = L_(el.dataset.id); closeDrawer(); sendOffer(L, el.dataset.b, +el.dataset.p, val('nl-r')); rerender(); },
+  floor:(e,el)=>{ const L = L_(el.dataset.id), o = lastOffer(L); drFloor(L, o.asked, o.rate, 'ask'); },
+  dofloor:(e,el)=>{ if (!need(['fl-n'])) return; const L = L_(el.dataset.id); tick();
+    L.floorReq = {price:+el.dataset.p, rate:+el.dataset.r, note:val('fl-n'), by:SEAT, at:CLOCK, status:'pending', src:el.dataset.s};
+    if (el.dataset.s !== 'ask'){ L.pendingRow = el.dataset.s; }
+    L.status = el.dataset.s === 'ask' ? 'floor' : L.status === 'collecting' ? 'collecting' : 'floor';
+    if (el.dataset.s !== 'ask') L.status = 'floor';
+    ev(L, `Below-floor price ${INR(+el.dataset.p)} sent to Super Admin`, MEM(SEAT).name, 'sys'); closeDrawer(); SEL = null; PRICE = null; toast('Sent to Super Admin'); rerender(); },
+  floorreview:(e,el)=>drFloorReview(L_(el.dataset.id)),
+  dofr:(e,el)=>{ const L = L_(el.dataset.id), f = L.floorReq, ok = el.dataset.ok === '1'; if (!ok && !need(['fr-n'])) return; tick(); f.status = ok ? 'approved' : 'rejected';
+    ev(L, `Super Admin ${ok?'approved':'rejected'} ${INR(f.price)}${ok?'':' · '+val('fr-n')}`, MEM(SEAT).name, 'sys');
+    const o = lastOffer(L);
+    if (ok){ if (f.src === 'ask' && o){ o.status = 'accepted'; o.price = f.price; o.via = 'Negotiate, approved below floor'; L.status = 'truckdriver'; L.driverAsk = CLOCK; onBidAccepted(L, o); }
+      else { const row = L.brokers.find(r => r.id === f.src); if (o && ['sent','negotiate'].includes(o.status)) o.status = 'replaced'; L.offers.push({v:L.offers.length+1, price:f.price, broker:row.id, rate:lastRate(row), truck:row.truck.no, sent:CLOCK, delivered:CLOCK, read:null, status:'sent'}); L.status = 'withshipper'; ev(L, `Loadsmart's bid ${INR(f.price)} sent to shipper after approval`, 'Auto', 'ship'); } }
+    else L.status = o ? (o.status === 'negotiate' ? 'negotiating' : 'withshipper') : 'collecting';
+    L.floorReq = null; closeDrawer(); toast(ok ? 'Approved. Placement is alerted.' : 'Rejected. Placement is alerted.'); rerender(); },
+  acceptask:(e,el)=>{ const L = L_(el.dataset.id), o = lastOffer(L); tick(); o.price = o.asked; o.status = 'accepted'; o.via = 'Placement, shipper\'s asked price'; L.status = 'truckdriver'; L.driverAsk = CLOCK;
+    ev(L, `Shipper's price ${INR(o.asked)} accepted after the call`, MEM(SEAT).name, 'ship'); onBidAccepted(L, o); TAB = 'truck'; toast('Accepted. Broker asked for driver details.'); rerender(); },
+  rejectask:(e,el)=>{ const L = L_(el.dataset.id), o = lastOffer(L); tick(); o.status = 'rejected'; L.status = 'collecting'; ev(L, 'Placement rejected the shipper\'s price; pick another bid', MEM(SEAT).name, 'ship'); TAB = 'brokers'; rerender(); },
+  revise:(e,el)=>{ const L = L_(el.dataset.id), o = lastOffer(L); SEL = o.broker; PRICE = o.price; TAB = 'brokers'; route(); toast('Edit the price in the send bar, then send the revised bid'); },
+  callbroker:(e,el)=>{ closeDrawer(); const L = L_(el.dataset.id), o = lastOffer(L) || {}; const id = o.broker || (SEL); drLogCall(L, id); },
+  logship:(e,el)=>drShipCall(L_(el.dataset.id)),
+  doshipcall:(e,el)=>{ if (!need(['sc-o','sc-n'])) return; const L = L_(el.dataset.id), o = lastOffer(L), out = val('sc-o'); tick(); L.shipperCall = true;
+    L.calls.push({who:'Shipper', out, at:CLOCK, by:SEAT, note:val('sc-n')}); ev(L, `Call with ${L.contact.name}: ${out} · ${val('sc-n')}`, MEM(SEAT).name, 'call');
+    if (out === 'Accepted at a revised rate' && o){ const r = +val('sc-r').replace(/\D/g,''); if (!r){ document.getElementById('f-sc-r').classList.add('err'); return; }
+      if (mOnPrice(r, o.rate) < SET.floor){ closeDrawer(); return drFloor(L, r, o.rate, 'ask'); }
+      o.status = 'call'; o.price = r; L.status = 'truckdriver'; L.driverAsk = CLOCK; ev(L, `Shipper accepted ${INR(r)} on a call · recorded by Placement`, MEM(SEAT).name, 'ship'); onBidAccepted(L, o); TAB = 'truck'; }
+    if (out === 'Accepted our bid' && o){ o.status = 'accepted'; o.via = 'call'; L.status = 'truckdriver'; L.driverAsk = CLOCK; onBidAccepted(L, o); TAB = 'truck'; }
+    if (out === 'Rejected our bid' && o){ o.status = 'rejected'; L.status = 'collecting'; TAB = 'brokers'; }
+    closeDrawer(); toast('Shipper call logged'); rerender(); },
+  driver:(e,el)=>drDriver(L_(el.dataset.id)),
+  dodriver:(e,el)=>{ const had = L_(el.dataset.id).driver && L_(el.dataset.id).driver.photos; if (!need(['dr-n','dr-m','dr-dl','dr-dob'].concat(had?[]:['dr-pf','dr-pb']))) return; const L = L_(el.dataset.id); const sr = document.querySelector('input[name=sr]:checked').value, down = sr === 'down', fail = sr === 'fail' || sr === 'class'; tick();
+    const edited = !!L.driver;
+    L.driver = {name:val('dr-n'), mobile:val('dr-m'), dl:val('dr-dl').toUpperCase(), dob:val('dr-dob'), sarathi: down ? 'down' : fail ? 'fail' : 'ok', failReason: sr === 'fail' ? 'DL expired on 14 Aug 2026' : 'Licence class LMV does not fit a ' + L.tons + ' MT truck', klass: sr === 'class' ? 'LMV' : 'HTV', valid: sr === 'fail' ? 'Expired Aug 2026' : 'Mar 2031', fits: sr !== 'class', from:'Placement', photos:true};
+    ev(L, `Driver ${val('dr-n')} ${edited?'edited':'entered'} · Sarathi ${down?'not responding':fail?'failed: '+L.driver.failReason:'verified'}`, MEM(SEAT).name, 'sys');
+    if (fail) ev(L, `LS_N_0108B Driver can't be used sent to ${B(lastOffer(L).broker).name} with a Send new driver form`, 'Auto', 'wa');
+    if (edited && L.memo && L.memo.status === 'sent'){ if (fail || down) { L.memo.status = 'withdrawn'; L.status = 'truckdriver'; ev(L, 'Memo withdrawn until the new driver clears', 'Auto', 'ship'); } else { L.memo.v += 1; L.memo.sent = CLOCK; L.memo.delivered = CLOCK; L.memo.read = null; ev(L, `LS_N_0069 v${L.memo.v} “Accept the updated load memo” sent with the new driver; buttons on the earlier version stop working. Expiry stays ${fmtT(L.memo.expires)}`, 'Auto', 'ship'); } }
+    closeDrawer();
+    if (down){ openDrawer('Sarathi is not responding', 'Verify by hand to continue', `<div class="alert amber">${ic('alert')}<div>The government system did not return a record. Check the DL photo and licence class yourself, then note what you checked.</div></div>${fld('vh-n','What you checked', '<textarea id="vh-n"></textarea>', true)}`, `<button class="btn btn-ghost" data-act="close">Later</button><button class="btn btn-pri" data-act="dohand" data-id="${L.id}">${ic('hand')}Verified by hand</button>`); }
+    else toast('Sarathi verified'); rerender(); },
+  dohand:(e,el)=>{ if (!need(['vh-n'])) return; const L = L_(el.dataset.id); L.driver.hand = true; L.driver.handBy = SEAT; L.driver.handNote = val('vh-n'); ev(L, 'DL verified by hand · ' + val('vh-n'), MEM(SEAT).name, 'sys'); closeDrawer(); rerender(); },
+  chgtruck:(e,el)=>drChangeTruck(L_(el.dataset.id)),
+  dochgtruck:(e,el)=>{ if (!need(['ct-r','ct-n'])) return; const L = L_(el.dataset.id), o = lastOffer(L), row = L.brokers.find(r => r.id === o.broker), no = val('ct-n').toUpperCase(); tick();
+    const vr = document.querySelector('input[name=vr]:checked').value;
+    if (vr === 'fail'){ const f = document.getElementById('f-ct-n'); f.classList.add('err'); f.querySelector('.err-m').textContent = 'Vahan: insurance expired on 30 Nov 2026. A genuine failure blocks this truck; ask the broker for another one.'; return; }
+    if (vr === 'down' && !need(['ct-h'])) return;
+    row.truck = truck(no, {owner:B(row.id).name, fetched:CLOCK, vahan: vr === 'down' ? 'hand' : 'cleared', handBy:SEAT, handNote:val('ct-h')}); o.truck = no; if (val('ct-d') !== 'Same driver') L.driver = null;
+    ev(L, `Truck changed to ${no} · ${val('ct-r')} · ${vr === 'down' ? 'verified by hand: ' + val('ct-h') : 'Vahan cleared'}`, MEM(SEAT).name, 'sys');
+    if (L.memo && L.memo.status === 'sent'){ L.memo.v += 1; L.memo.sent = CLOCK; L.memo.delivered = CLOCK; L.memo.read = null; ev(L, `LS_N_0069 v${L.memo.v} “Accept the updated load memo” sent; buttons on the earlier version stop working`, 'Auto', 'ship'); }
+    if (L.memo && L.memo.status === 'sent' && !L.driver){ L.memo.status = 'withdrawn'; L.status = 'truckdriver'; ev(L, 'Memo withdrawn until the new driver is in', 'Auto', 'ship'); }
+    closeDrawer(); toast('Truck changed'); rerender(); },
+  sendmemo:(e,el)=>{ const L = L_(el.dataset.id); if (!memoReady(L).all) return; tick(); L.memo = {v:(L.memo?L.memo.v+1:1), sent:CLOCK, delivered:CLOCK, read:null, expires:CLOCK+60, reminder:CLOCK+40, status:'sent'}; L.status = 'memosent';
+    ev(L, `Load memo v${L.memo.v} sent · LS_N_0069 · expires ${fmtT(L.memo.expires)}`, MEM(SEAT).name, 'ship'); TAB = 'memo'; toast('Load memo sent. It expires in 1 hour.'); rerender(); },
+  resend:(e,el)=>{ const L = L_(el.dataset.id); tick(); L.memo = {v:L.memo.v+1, sent:CLOCK, delivered:CLOCK, read:null, expires:CLOCK+60, reminder:CLOCK+40, status:'sent'}; L.status = 'memosent'; ev(L, `LS_N_0069 v${L.memo.v} “Accept the updated load memo” sent · expires ${fmtT(L.memo.expires)}`, MEM(SEAT).name, 'ship'); rerender(); },
+  markconf:(e,el)=>{ const L = L_(el.dataset.id); if (!L.shipperCall){ toast('Log a call with the shipper on this load first'); drShipCall(L); return; } acceptMemo(L, 'Placement after a call'); rerender(); },
+  withdraw:(e,el)=>{ const L = L_(el.dataset.id); tick(); L.memo.status = 'withdrawn'; L.status = 'truckdriver'; ev(L, 'Load memo withdrawn; the buttons on LS_N_0069 stop working', MEM(SEAT).name, 'ship'); rerender(); },
+  extend:(e,el)=>drExtend(L_(el.dataset.id)),
+  doextend:(e,el)=>{ if (!need(['ex-r'])) return; const L = L_(el.dataset.id), m = +document.querySelector('input[name=ext]:checked').value; tick();
+    const d = val('ex-d'), t = val('ex-t');
+    if (d || t){ if (!(d && t)){ toast('Enter both the new reporting date and time, or leave both empty'); return; }
+      const nr = Math.round((new Date(d+'T'+t) - NOW)/60000);
+      if (nr <= L.report){ toast('The new reporting time must be later than ' + fmtT(L.report,true)); return; }
+      L.report = nr; ev(L, `Reporting time changed to ${fmtT(nr,true)} after a call with the shipper`, MEM(SEAT).name, 'sys'); }
+    const newClose = Math.min(Math.max(closeAt(L), CLOCK) + m, L.report); L.extendTo = newClose;
+    ev(L, `Bidding extended to ${fmtT(newClose)} · ${val('ex-r')} · ${d||t ? 'PLC-04 Load details updated (reporting time, bidding close)' : 'PLC-03 Rate deadline extended'} sent to every broker who got the request`, MEM(SEAT).name, 'wa'); closeDrawer(); toast(`Bidding now closes at ${fmtT(newClose)}`); rerender(); },
+  lost:(e,el)=>drLost(L_(el.dataset.id)),
+  dolost:(e,el)=>{ if (!need(['ml-r'])) return; const L = L_(el.dataset.id); tick(); L.status = 'lost'; L.lost = {reason:val('ml-r'), note:val('ml-n')||'No note.', at:CLOCK, by:SEAT}; ev(L, `Marked lost: ${val('ml-r')}`, MEM(SEAT).name, 'sys'); closeDrawer(); toast('Marked lost. No message sent.'); rerender(); },
+  reassign:(e,el)=>drReassign(L_(el.dataset.id)),
+  doreassign:(e,el)=>{ if (!need(['ra-r'])) return; const L = L_(el.dataset.id), to = document.querySelector('input[name=ra]:checked').value, from = L.owner; tick();
+    L.owner = to === '__none' ? null : to; ev(L, to === '__none' ? `Released to New loads · ${val('ra-r')}` : `${isSA()?'Moved':'Reassigned'} from ${MEM(from).name} to ${MEM(to).name} · ${val('ra-r')}`, MEM(SEAT).name, 'sys');
+    closeDrawer(); toast(to === '__none' ? 'Back in New loads' : `Now with ${MEM(to).name}`); rerender(); },
+  contacts:(e,el)=>drContacts(L_(el.dataset.id)),
+  trkcancel:(e,el)=>drTruckCancel(L_(el.dataset.id)),
+  dotrkcancel:(e,el)=>{ if (!need(['tc-r'])) return; const L = L_(el.dataset.id), o = lastOffer(L), next = document.querySelector('input[name=tc]:checked').value; tick();
+    ev(L, `Truck cancelled: ${val('tc-r')} · LS_N_0100 Truck cancelled to the shipper${next==='back'?' (“We’re finding a new truck.”)':''} · LS_N_0133 Trip cancelled to the driver · Tracking told`, MEM(SEAT).name, 'sys');
+    if (next === 'same'){ L.status = 'truckdriver'; L.driver = null; L.memo = null; o.status = 'accepted'; ev(L, `${B(o.broker).name} to send another truck at ${INR(o.rate)}`, 'Auto', 'sys'); TAB = 'truck'; }
+    else { L.status = 'tosend'; L.recreated = {reason:val('tc-r'), broker:B(o.broker).name, at:CLOCK}; L.offers.forEach(x => x.status = x.status === 'accepted' ? 'replaced' : x.status); L.driver = null; L.memo = null; L.brokers.forEach(r => { r.sent = B(r.id).opted ? 'none' : 'notopted'; r.bids = []; r.truck = null; r.lastCall = null; }); TAB = 'brokers'; }
+    closeDrawer(); toast(next === 'same' ? 'Waiting for the new truck' : 'Back to Created with a Recreated tag'); rerender(); },
+  mincut:(e,el)=>{ const L = L_(el.dataset.id); openDrawer('Minimum cut', `${L.id} · editable until bidding closes`, `${fld('mc-v','Rupee amount (₹)', `<input id="mc-v" type="text" inputmode="numeric" value="${L.mincut}">`, true, "Each broker's minimum cut is this amount or 2% of his own last bid, whichever is lower (default ₹500). BID-T5 tells him his minimum and the reduce form (BID-T6) refuses a smaller cut. A rate logged from a call isn't checked.")}`,
+    `<button class="btn btn-ghost" data-act="close">Cancel</button><button class="btn btn-pri" data-act="domincut" data-id="${L.id}">Save</button>`); },
+  domincut:(e,el)=>{ if (!need(['mc-v'])) return; const L = L_(el.dataset.id), v = +val('mc-v').replace(/\D/g,''); if (!v){ document.getElementById('f-mc-v').classList.add('err'); return; } tick(); ev(L, `Minimum cut changed from ${INR(L.mincut)} to ${INR(v)}`, MEM(SEAT).name, 'sys'); L.mincut = v; closeDrawer(); rerender(); },
+  cancelload:(e,el)=>{ const L = L_(el.dataset.id); openDrawer('Cancel load', `${L.id} · immediate, no approval`, `<div class="alert red">${ic('alert')}<div>Brokers with a bid or an assigned truck get LS_N_0118 Load cancelled by the customer. The driver, if one is on the load, gets LS_N_0133 Trip cancelled. The shipper gets LS_N_0101 in app.</div></div>${fld('cl-r','Reason', '<textarea id="cl-r"></textarea>', true)}`,
+    `<button class="btn btn-ghost" data-act="close">Keep load</button><button class="btn btn-red" data-act="docancel" data-id="${L.id}" data-by="admin">Cancel load</button>`); },
+  docancel:(e,el)=>{ if (el.dataset.by === 'admin' && !need(['cl-r'])) return; const L = L_(el.dataset.id); tick(); closePop(); const n = L.brokers.filter(r => r.bids.length || r.truck).length;
+    L.status = 'cancelled'; L.cancel = {by: el.dataset.by === 'admin' ? MEM(SEAT).name : L.contact.name, reason: el.dataset.by === 'admin' ? val('cl-r') : 'Cancelled by the shipper', at:CLOCK};
+    ev(L, `Load cancelled by ${L.cancel.by} · LS_N_0118 to ${n} broker${n===1?'':'s'}${L.driver?' · LS_N_0133 to driver':''} · LS_N_0101 to shipper in app`, L.cancel.by, 'sys'); closeDrawer(); toast('Load cancelled'); rerender(); },
+  simbrrej:(e,el)=>{ const L = L_(el.dataset.id); closePop(); const r = L.brokers.find(x => !x.bids.length && ['delivered','read','unread'].includes(x.sent)); if (!r){ toast('Every broker who got the request has bid'); return; } tick(2); r.sent = 'rejected'; ev(L, `${B(r.id).name} tapped Reject on the rate request`, B(r.id).person, 'wa'); rerender(); },
+  simedit:(e,el)=>{ const L = L_(el.dataset.id); closePop(); tick(2); L.report += 60; L.extendTo = null; ev(L, `Shipper moved reporting to ${fmtT(L.report,true)} · bids stay · PLC-04 Load details updated sent to every broker who got the request`, L.contact.name, 'ship'); toast('Shipper edited the load. Brokers told.'); rerender(); },
+  simclose15:(e,el)=>{ const L = L_(el.dataset.id); closePop(); CLOCK = Math.max(CLOCK, closeAt(L) - 15); L.noTruckAsked = true; ev(L, 'Bidding closes in 15 minutes with no truck · console alert to call the shipper (no message goes to him)', 'Auto', 'sys'); toast('15 minutes to close, no truck. Call the shipper.'); rerender(); },
+  simplaced:(e,el)=>{ const L = L_(el.dataset.id); closePop(); tick(2); L.status = 'lost'; L.lost = {reason:'Placed elsewhere (shipper answered No truck yet)', note:'Loadsmart stopped working the load.', at:CLOCK, by:L.owner||SEAT}; ev(L, `Call with ${L.contact.name}: placed elsewhere · load lost, no message sent`, MEM(L.owner||SEAT).name, 'call'); rerender(); },
+  simstill:(e,el)=>{ const L = L_(el.dataset.id); closePop(); tick(2); L.report = CLOCK + 240; L.extendTo = null; L.noTruckAsked = false; if (!['withshipper','negotiating','floor','truckdriver','memosent','memoexpired'].includes(L.status)) L.status = 'collecting';
+    ev(L, `Call with ${L.contact.name}: still needs a truck · new reporting ${fmtT(L.report,true)} · bidding reopened, PLC-04 Load details updated to brokers`, MEM(L.owner||SEAT).name, 'call'); toast('Bidding reopened with the new reporting time'); rerender(); },
+  simclose:(e,el)=>{ const L = L_(el.dataset.id); closePop(); CLOCK = Math.max(CLOCK, closeAt(L)); ev(L, 'Bidding closed · broker rate forms now say bidding has closed', 'Auto', 'sys'); rerender(); },
+  simcancel:(e,el)=>{ el.dataset.by = 'shipper'; H.docancel(e, el); },
+  simownmemo:(e,el)=>{ const L = L_(el.dataset.id); closePop(); tick(3); L.status = 'lost'; L.lost = {reason:'Placed with the shipper\'s own transporter', note:`Shipper accepted ${L.own[0].name}'s memo.`, at:CLOCK, by:L.owner||SEAT};
+    ev(L, `Shipper accepted ${L.own[0].name}'s memo · load closed for Loadsmart · LS_N_0109 Truck requirement closed to every broker who got the request`, L.contact.name, 'ship'); rerender(); },
+  simyes:(e,el)=>{ const L = L_(el.dataset.id); closePop(); tick(3); L.wantTapped = false; L.memo = {v:L.memo.v+1, sent:CLOCK, delivered:CLOCK, read:null, expires:CLOCK+60, reminder:CLOCK+40, status:'sent'}; L.status = 'memosent';
+    ev(L, `Broker tapped Yes, truck available (MEMO-01)`, B(lastOffer(L).broker).person, 'wa'); ev(L, `LS_N_0069 v${L.memo.v} “Accept the updated load memo” sent · expires ${fmtT(L.memo.expires)}`, 'Auto', 'ship'); TAB = 'memo'; rerender(); },
+  simno:(e,el)=>{ const L = L_(el.dataset.id), o = lastOffer(L); closePop(); tick(3); L.wantTapped = false; L.truckGone = true; o.status = 'rejected'; L.memo.status = 'withdrawn'; L.status = 'collecting';
+    ev(L, `${B(o.broker).name} tapped Not available (MEMO-01) · shipper told in app the truck is no longer free · pick another bid`, B(o.broker).person, 'wa'); TAB = 'brokers'; rerender(); },
+  alerts:()=>drAlerts(),
+  alertgo:(e,el)=>{ const a = window.__alerts[+el.dataset.i]; closeDrawer(); if (a.act === 'claim'){ claim(a.l); rerender(); return; } if (a.act === 'floorreview'){ go('#load-'+a.l.id); setTimeout(()=>drFloorReview(a.l), 30); return; } TAB = a.tab || defaultTab(a.l); if (a.bf) BF = a.bf; go('#load-'+a.l.id); },
+  copy:(e,el)=>{ try { navigator.clipboard.writeText(el.dataset.txt); } catch(_){} toast('Copied ' + esc(el.dataset.txt.slice(0,40))); },
+  close:()=>closeDrawer(), toastx:()=>$('#toast').classList.remove('on'),
+  sim:(e,el)=>simMenu(el, L_(el.dataset.id)),
+  simbid:(e,el)=>{ const L = L_(el.dataset.id); closePop(); const rows = L.brokers.filter(r => !['none','notopted'].includes(r.sent) && !r.locked); const nob = rows.find(r => !r.bids.length);
+    const r = nob || rows.sort((a,b) => (b.rank||0)-(a.rank||0))[0]; if (!r) return; tick(3);
+    const best = bestRow(L), base = best ? lastRate(best) : (L.sprice ? L.sprice*0.96 : 40000), rate = r100(nob ? base + 600 : Math.min(lastRate(r) - minCut(L, r), base - 200));
+    r.sent = 'read'; r.readAt = r.readAt==null ? CLOCK : r.readAt; r.bids.push(bid(rate, CLOCK)); if (waCuts(r) >= 3) r.locked = true;
+    ev(L, `${B(r.id).name} ${r.bids.length>1?'cut to':'bid'} ${INR(rate)} on WhatsApp · BID-T4 Your bid is in${r.locked?' (bid now locked)':''}`, B(r.id).person, 'bid');
+    posMsg(L);
+    if (L.status === 'tosend') L.status = 'collecting'; toast(`${B(r.id).name} ${r.bids.length>1?'cut to':'bid'} ${INR(rate)}`); rerender(); },
+  simacc:(e,el)=>{ const L = L_(el.dataset.id), o = lastOffer(L); closePop(); tick(4); o.read = o.read ?? CLOCK-1; o.status = 'accepted'; o.via = 'WhatsApp'; L.status = 'truckdriver'; L.driverAsk = CLOCK;
+    ev(L, `Shipper tapped Accept on ${INR(o.price)} · reply: we'll send the load memo`, L.contact.name, 'ship'); onBidAccepted(L, o); TAB = 'truck'; toast('Shipper accepted. Broker asked for driver details.'); rerender(); },
+  simneg:(e,el)=>{ const L = L_(el.dataset.id), o = lastOffer(L); closePop(); tick(4); o.read = o.read ?? CLOCK-1; o.status = 'negotiate'; o.asked = r100(o.price * 0.95); L.status = 'negotiating';
+    ev(L, `Shipper tapped Negotiate · asked ${INR(o.asked)} · reply: our representative will call you shortly`, L.contact.name, 'ship'); TAB = 'shipper'; toast(`Shipper asked for ${INR(o.asked)}. Call him.`); rerender(); },
+  simrej:(e,el)=>{ const L = L_(el.dataset.id), o = lastOffer(L); closePop(); tick(4); o.status = 'rejected'; L.status = 'collecting'; ev(L, 'Shipper tapped Reject on Loadsmart\'s bid · no reply is sent to him', L.contact.name, 'ship'); TAB = 'brokers'; toast('Shipper rejected. Pick another bid.'); rerender(); },
+  simdrv:(e,el)=>{ const L = L_(el.dataset.id); closePop(); tick(6); L.driver = {name:'Ramesh Meena', mobile:'90011 48273', dl:'RJ1420160038821', dob:'1986-07-19', sarathi:'ok', klass:'HTV', valid:'Jul 2029', fits:true, from:'Broker form', photos:true};
+    ev(L, 'Broker sent driver details on the WhatsApp form · DL read from photo · Sarathi verified', B(lastOffer(L).broker).person, 'wa'); toast('Driver details in and verified'); rerender(); },
+  simmacc:(e,el)=>{ const L = L_(el.dataset.id); closePop(); acceptMemo(L, 'WhatsApp'); rerender(); },
+  simmrej:(e,el)=>{ const L = L_(el.dataset.id), o = lastOffer(L); closePop(); tick(5); L.memo.status = 'rejected'; L.status = 'collecting'; o.status = 'rejected';
+    ev(L, 'Shipper tapped Reject memo · reply: noted, we\'ll come back to you', L.contact.name, 'ship'); ev(L, `MEMO-02 Load no longer available to ${B(o.broker).name}; truck and driver released`, 'Auto', 'wa'); TAB = 'brokers'; toast('Memo rejected. Back to Collecting bids.'); rerender(); },
+  simmexp:(e,el)=>{ const L = L_(el.dataset.id); closePop(); CLOCK = Math.max(CLOCK, L.memo.expires); L.memo.status = 'expired'; L.status = 'memoexpired'; ev(L, 'Memo expired unanswered · LS_N_0070 Truck confirmation timed out sent to the shipper', 'Auto', 'sys'); TAB = 'memo'; rerender(); },
+  simwant:(e,el)=>{ const L = L_(el.dataset.id), o = lastOffer(L); closePop(); tick(3); L.wantTapped = true; ev(L, 'Shipper tapped I still want the truck · reply: we\'ll send a new memo if the truck is still free', L.contact.name, 'ship'); ev(L, `MEMO-01 Is your truck still available? to ${B(o.broker).name} at the agreed rate ${INR(o.rate)}`, 'Auto', 'wa'); toast('Broker asked if the truck is still available'); rerender(); }
+};
+function posMsg(L){
+  const low = bestRow(L), n = L.brokers.filter(r => r !== low && r.bids.length && !r.locked && !r.kept).length;
+  if (n) ev(L, `BID-T5 Someone has bid lower: position sent to ${n} broker${n===1?'':'s'} who are not the lowest`, 'Auto', 'wa');
+}
+function acceptMemo(L, via){
+  const o = lastOffer(L); tick(5); L.memo.status = 'accepted'; L.memo.via = via; L.memo.acceptedAt = CLOCK; L.status = 'accepted';
+  ev(L, `Memo accepted ${via.startsWith('Placement')?'by Placement after a call':'on '+via} · load moved to Truck assigned and Tracking`, via.startsWith('Placement') ? MEM(SEAT).name : L.contact.name, 'ship');
+  const others = L.brokers.filter(r => r.id !== o.broker && !['none','notopted'].includes(r.sent)).length;
+  ev(L, `LS_N_0110 Confirmed, send the truck to ${B(o.broker).name} · LS_N_0109 Truck requirement closed to ${others} other broker${others===1?'':'s'}${L.own.length?' · LS_N_0122 to the shipper\'s own transporters':''}`, 'Auto', 'wa');
+  ev(L, 'LS_N_0071 Truck assigned to the shipper in app and by email · LS_N_0128 New trip to the driver', 'Auto', 'ship');
+  TAB = 'memo'; toast('Memo accepted. The load is with Tracking.');
+}
+function defaultTab(L){ return ({withshipper:'shipper',negotiating:'shipper',floor:'shipper',truckdriver:'truck',memosent:'memo',memoexpired:'memo',accepted:'memo'})[L.status] || 'brokers'; }
+const parseH = h => { const m = /^#load-(LD-\d+)(?:-([a-z]+))?$/.exec(h||''); return m ? {id:m[1], tab:m[2]} : null; };
+const cur = () => L_(parseH(location.hash).id);
+
+/* ---------- router ---------- */
+let LASTH = '';
+function go(h){ if (location.hash === h) route(); else location.hash = h; window.scrollTo(0,0); }
+function route(){
+  closePop();
+  const h = location.hash || '#queue', p = parseH(h);
+  if (p) {
+    if (p.tab && h !== LASTH && TABS.some(t => t[0] === p.tab)) TAB = p.tab;
+    pageLoad(p.id);
+    const want = '#load-' + p.id + '-' + TAB; if (location.hash !== want) history.replaceState(null, '', want); LASTH = want;
+  } else { pageQueue(); LASTH = h; }
+  const q = $('#qs'); if (q) q.addEventListener('input', e => { QS = e.target.value; const pos = e.target.selectionStart; pageQueue(); const n = $('#qs'); n.focus(); n.setSelectionRange(pos,pos); });
+  const pt = $('#ptos'); if (pt) pt.addEventListener('input', e => { PRICE = e.target.value.replace(/\D/g,''); const L = cur(), row = L.brokers.find(r => r.id === SEL), price = +PRICE, rate = lastRate(row);
+    if (!price) return; const m = mOnPrice(price, rate), below = m < SET.floor;
+    $('#pm').className = 'mg ' + mCls(m); $('#pm').textContent = pct(m);
+    $('#pf').textContent = below ? 'Below the floor · lowest allowed ' + INR(floorPrice(rate)) : 'Floor ' + pct(SET.floor);
+    $('#pr').textContent = L.own.length ? ordinal(ownRankFor(L,price)) + ' cheapest of ' + (L.own.length+1) : 'Only bid';
+    const btn = $('#sendship'); btn.className = 'btn ' + (below ? 'btn-line' : 'btn-pri'); btn.innerHTML = below ? ic('shield') + 'Send to Super Admin' : ic('send') + 'Send to shipper'; });
+}
+window.addEventListener('hashchange', route);
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) { if (!e.target.closest('#pop')) closePop(); return; }
+  const a = el.dataset.act; if (!H[a]) return;
+  if (el.tagName === 'TR' && e.target.closest('button,input,a')) return;
+  if (a !== 'tick') e.preventDefault();
+  if (a !== 'sim') closePop();
+  H[a](e, el);
+});
+document.addEventListener('change', e => { if (e.target.id === 'seat'){ SEAT = e.target.value; VIEW = isSA() ? 'all' : 'mine'; SUB = null; QK = null; SEL = null; rerender(); } });
+document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeDrawer(); closePop(); } if (e.key === 'Enter' && e.target.matches('tr[data-act]')) H.open(e, e.target); });
+$('#scrim').addEventListener('click', closeDrawer);
+shell(); route();
+
+}</script></body></html>
