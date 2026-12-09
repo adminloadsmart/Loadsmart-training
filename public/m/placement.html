@@ -1633,9 +1633,10 @@ function matchBrokers(L) {
   const ids = Object.keys(BROKERS);
   const bodyOk = id => !body || (BROKERS[id].types || []).some(t => String(t).toLowerCase().startsWith(body));
   const laneOk = id => { const k = BROKERS[id]; const txt = [k.city, ...(k.lanes || [])].join(' ').toLowerCase(); return cities.some(c => txt.includes(c)); };
-  let pick = ids.filter(id => bodyOk(id) && laneOk(id));
-  if (!pick.length) pick = ids.filter(bodyOk);
-  if (!pick.length) pick = ids;
+  // Best fit first (lane and truck), then truck type, then lane; brokers on WhatsApp before call-only.
+  const rank = id => (bodyOk(id) && laneOk(id) ? 0 : bodyOk(id) ? 1 : laneOk(id) ? 2 : 3) * 2 + (BROKERS[id].opted ? 0 : 1);
+  let pick = ids.filter(id => rank(id) < 6).sort((a, b) => rank(a) - rank(b));
+  if (pick.filter(id => BROKERS[id].opted).length < 3) pick = ids.slice().sort((a, b) => rank(a) - rank(b));
   return pick.slice(0, 6).map(id => b(id, {sent: BROKERS[id].opted ? 'none' : 'notopted'}));
 }
 window.LS_SYNC = {
@@ -1654,7 +1655,7 @@ window.LS_SYNC = {
     if (r.data.placement) {
       const o = r.data.placement;
       // Loads saved before broker matching existed: match them now so the rate request can go out.
-      if ((o.status === 'tosend' || o.status === 'nomatch') && !(o.brokers || []).length) { o.brokers = matchBrokers(o); o.status = o.brokers.length ? 'tosend' : 'nomatch'; }
+      if ((o.status === 'tosend' || o.status === 'nomatch') && (o.brokers || []).every(r => ['none','notopted'].includes(r.sent) && !(r.bids || []).length) && (o.brokers || []).filter(r => r.sent === 'none').length < 3) { o.brokers = matchBrokers(o); o.status = o.brokers.length ? 'tosend' : 'nomatch'; }
       return o;
     }
     const b = r.data.base; if (!b) return null;
