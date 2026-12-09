@@ -1,0 +1,17 @@
+{
+  // Cloudflare Worker with static assets. Deployed automatically on every push to main.
+  "name": "loadsmart-training",
+  "main": "src/worker.js",
+  "compatibility_date": "2025-09-01",
+  "workers_dev": true,
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  },
+  "observability": { "enabled": true },
+  // Public value. The service key is a dashboard secret: SUPABASE_SERVICE_ROLE_KEY.
+  "vars": { "SUPABASE_URL": "https://gmeflnhdmvvgibszodsy.supabase.co" },
+  "keep_vars": true
+}
