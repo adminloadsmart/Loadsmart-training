@@ -116,8 +116,31 @@
   function protect(moduleId) {
     guard(moduleId).then((p) => {
       if (!p) return;
-      const add = () => accountButton(p, { current: moduleId });
-      document.body ? add() : document.addEventListener('DOMContentLoaded', add);
+      sb.rpc('touch_me').then(() => {});
+      const add = () => {
+        if (typeof window.LS_SEAT === 'function') { try { window.LS_SEAT(p); } catch (e) { console.error(e); } }
+        if (typeof window.LS_SEAT === 'function') {
+          // The avatar in the top bar opens a small menu with Sign out.
+          document.addEventListener('click', (e) => {
+            const av = e.target.closest('#top .av');
+            const open = document.getElementById('ls-avmenu');
+            if (open && !open.contains(e.target)) open.remove();
+            if (!av || open) return;
+            const r = av.getBoundingClientRect();
+            const m = document.createElement('div');
+            m.id = 'ls-avmenu';
+            m.style.cssText = `position:fixed;top:${r.bottom + 8}px;right:${innerWidth - r.right}px;z-index:2147483000;background:#fff;border:1px solid #E2E8F0;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.18);padding:6px;min-width:210px;font:14px Inter,system-ui,sans-serif;color:#0F172A`;
+            m.innerHTML = '<div style="padding:8px 10px;border-bottom:1px solid #E2E8F0;margin-bottom:4px"><b></b><div style="font-size:12px;color:#64748B"></div></div><button type="button" style="display:block;width:100%;text-align:left;padding:8px 10px;border:0;background:none;border-radius:8px;cursor:pointer;color:#B91C1C;font:inherit">Sign out</button>';
+            m.querySelector('b').textContent = p.full_name;
+            m.querySelector('b + div').textContent = `${roleLabel(p)} · ${p.username}`;
+            m.querySelector('button').onclick = logout;
+            document.body.appendChild(m);
+          });
+          const st = document.createElement('style'); st.textContent = '#top .av{cursor:pointer}'; document.head.appendChild(st);
+        }
+        else accountButton(p, { current: moduleId });
+      };
+      document.readyState === 'loading' ? document.addEventListener('DOMContentLoaded', add) : add();
     });
   }
 

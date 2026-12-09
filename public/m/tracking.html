@@ -62,6 +62,7 @@ h1,h2,h3,h4{margin:0;font-family:var(--f-scan);line-height:1.2;letter-spacing:-.
 .sb-seat label{display:block;font-size:11px;color:var(--rail-meta);margin:12px 0 6px;font-weight:600;letter-spacing:.04em}
 .sb-seat select{width:100%;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 10px;font-size:13px}
 .sb-seat select option{color:var(--ink)}
+.sb-out{margin-top:12px;width:100%;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;cursor:pointer}.sb-out:hover{background:rgba(255,255,255,.16)}
 
 .main{min-width:0;display:flex;flex-direction:column}
 .top{position:sticky;top:0;z-index:var(--z-top);background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:14px 28px;min-height:70px}
@@ -820,6 +821,14 @@ Object.assign(I, {
 /* ---------- state ---------- */
 const S = { me:'priya', view:'my', filter:'all', q:'', memberFilter:'all', tab:'trip', lastList:'#my' };
 let seq = 4000;
+/* training: the logged-in user is the person at the desk (replaces the "View the console as" switcher) */
+window.LS_SEAT = (p) => {
+  const ini = p.full_name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
+  if (p.role === 'super_admin') { Object.assign(SUPER, {name:p.full_name, ini}); S.me = 'super'; }
+  else { MEMBERS.unshift({id:'me', name:p.full_name, ini, role:'Tracking'}); S.me = 'me'; }
+  S.q = ''; S.memberFilter = 'all'; location.hash = isSA() ? '#all' : '#my'; route();
+};
+
 const uid = p => p + (++seq);
 
 /* ---------- reference lists ---------- */
@@ -964,11 +973,7 @@ function shell(){
       : `<button class="sb-it" aria-disabled="true" title="Not part of this prototype">${ic(i)}<span>${n}</span></button>`).join('')}</nav>`).join('')}
     <div class="sb-seat">
       <div class="nm">${esc(me.name)}</div><div class="rl">${esc(me.role)}</div>
-      <label for="seat">View the console as</label>
-      <select id="seat" data-act="seat">
-        ${MEMBERS.map(m => `<option value="${m.id}" ${m.id === S.me ? 'selected' : ''}>${m.name} · Tracking</option>`).join('')}
-        <option value="super" ${isSA() ? 'selected' : ''}>Super Admin</option>
-      </select>
+      <button type="button" class="sb-out" onclick="LS.logout()">Sign out</button>
     </div>`;
 }
 function top(title, sub){

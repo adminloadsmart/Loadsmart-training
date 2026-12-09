@@ -62,6 +62,7 @@ h1,h2,h3,h4{margin:0;font-family:var(--f-scan);line-height:1.2;letter-spacing:-.
 .sb-seat label{display:block;font-size:11px;color:var(--rail-meta);margin:12px 0 6px;font-weight:600;letter-spacing:.04em}
 .sb-seat select{width:100%;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 10px;font-size:13px}
 .sb-seat select option{color:var(--ink)}
+.sb-out{margin-top:12px;width:100%;background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.2);border-radius:10px;padding:8px 10px;font-size:13px;font-weight:600;cursor:pointer}.sb-out:hover{background:rgba(255,255,255,.16)}
 
 .main{min-width:0;display:flex;flex-direction:column}
 .top{position:sticky;top:0;z-index:var(--z-top);background:rgba(255,255,255,.96);backdrop-filter:blur(6px);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:14px 28px;min-height:70px}
@@ -809,7 +810,7 @@ function shell(){
       k ? `<a class="sb-it on" href="#queue">${ic(i)}${t}<span class="cnt">${mine}</span></a>`
         : `<span class="sb-it" aria-disabled="true">${ic(i)}${t}</span>`).join('')}</nav>`).join('') +
     `<div class="sb-seat"><div class="nm">${MEM(SEAT).name}</div><div class="rl">${MEM(SEAT).role}</div>
-      <label for="seat">Viewing as</label><select id="seat">${MEMBERS.map(m => `<option value="${m.id}" ${m.id===SEAT?'selected':''}>${m.name} · ${m.role}</option>`).join('')}</select></div>`;
+      <button type="button" class="sb-out" onclick="LS.logout()">Sign out</button></div>`;
 }
 function top(title, sub){
   const n = alerts().length;
@@ -1618,6 +1619,12 @@ document.addEventListener('click', e => {
   if (a !== 'sim') closePop();
   H[a](e, el);
 });
+/* training: the logged-in user is the person at the desk (replaces the "Viewing as" switcher) */
+window.LS_SEAT = (p) => {
+  const sa = p.role === 'super_admin';
+  MEMBERS.unshift({id:'me', name:p.full_name, ini:p.full_name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(), role: sa ? 'Super Admin' : 'Placement'});
+  SEAT = 'me'; VIEW = isSA() ? 'all' : 'mine'; SUB = null; QK = null; SEL = null; rerender();
+};
 document.addEventListener('change', e => { if (e.target.id === 'seat'){ SEAT = e.target.value; VIEW = isSA() ? 'all' : 'mine'; SUB = null; QK = null; SEL = null; rerender(); } });
 document.addEventListener('keydown', e => { if (e.key === 'Escape'){ closeDrawer(); closePop(); } if (e.key === 'Enter' && e.target.matches('tr[data-act]')) H.open(e, e.target); });
 $('#scrim').addEventListener('click', closeDrawer);
