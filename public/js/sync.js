@@ -6,7 +6,7 @@ window.LSync = async function (cfg) {
   const [ld, pf, ms] = await Promise.all([
     sb.from('loads').select('*').in('team', cfg.teams).order('created_at'),
     sb.from('profiles').select('id,full_name,team,role,active'),
-    sb.from('masters').select('type,key,data').in('type', ['broker', 'settings', 'driver']),
+    sb.from('masters').select('type,key,data').in('type', ['broker', 'settings', 'driver', 'shipper']),
   ]);
   cfg.init && cfg.init({ profiles: pf.data || [], masters: ms.data || [] });
   const saved = new Map(); const rows = new Map();

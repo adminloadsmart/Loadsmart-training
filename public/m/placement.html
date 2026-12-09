@@ -1588,7 +1588,7 @@ function acceptMemo(L, via){
   TAB = 'memo'; toast('Memo accepted. The load is with Tracking.');
 }
 function defaultTab(L){ return ({withshipper:'shipper',negotiating:'shipper',floor:'shipper',truckdriver:'truck',memosent:'memo',memoexpired:'memo',accepted:'memo'})[L.status] || 'brokers'; }
-const parseH = h => { const m = /^#load-(LD-\d+)(?:-([a-z]+))?$/.exec(h||''); return m ? {id:m[1], tab:m[2]} : null; };
+const parseH = h => { const m = /^#load-([A-Z]{2,4}-\d+)(?:-([a-z]+))?$/.exec(h||''); return m ? {id:m[1], tab:m[2]} : null; };
 const cur = () => L_(parseH(location.hash).id);
 
 /* ---------- router ---------- */
@@ -1626,6 +1626,18 @@ window.LS_SEAT = (p) => {
   SEAT = p.id; VIEW = isSA() ? 'all' : 'mine'; SUB = null; QK = null; SEL = null; rerender();
 };
 /* training: loads, members, brokers and margins come from the database; every change is saved */
+/* training: match approved brokers to a new load by lane (city) and body type; fall back so practice never stalls */
+function matchBrokers(L) {
+  const body = String(L.ttype || '').split('·')[0].trim().toLowerCase();
+  const cities = [L.from && L.from.city, L.to && L.to.city, L.from && L.from.state, L.to && L.to.state].filter(Boolean).map(x => x.toLowerCase());
+  const ids = Object.keys(BROKERS);
+  const bodyOk = id => !body || (BROKERS[id].types || []).some(t => String(t).toLowerCase().startsWith(body));
+  const laneOk = id => { const k = BROKERS[id]; const txt = [k.city, ...(k.lanes || [])].join(' ').toLowerCase(); return cities.some(c => txt.includes(c)); };
+  let pick = ids.filter(id => bodyOk(id) && laneOk(id));
+  if (!pick.length) pick = ids.filter(bodyOk);
+  if (!pick.length) pick = ids;
+  return pick.slice(0, 6).map(id => b(id, {sent: BROKERS[id].opted ? 'none' : 'notopted'}));
+}
 window.LS_SYNC = {
   module: 'placement', teams: ['placement', 'tracking'], list: LOADS, rerender: () => rerender(),
   init({profiles, masters}) {
@@ -1639,19 +1651,26 @@ window.LS_SYNC = {
       BROKERS[m.key] = {name:d.name, person:d.contact_name || '', phone:d.mobile || '', city:d.base || '', lanes:String(d.lanes || '').split(/[,;]/).map(x => x.trim()).filter(Boolean), types:d.trucks || [], rating:d.rating || 4, placed:d.loads_30d || 0, opted:d.whatsapp !== false, ts, adv:90, rej90:0, delay:'', since:'', note: d.whatsapp === false ? 'Not opted in on WhatsApp' : ''}; });
   },
   fromRow(r) {
-    if (r.data.placement) return r.data.placement;
+    if (r.data.placement) {
+      const o = r.data.placement;
+      // Loads saved before broker matching existed: match them now so the rate request can go out.
+      if ((o.status === 'tosend' || o.status === 'nomatch') && !(o.brokers || []).length) { o.brokers = matchBrokers(o); o.status = o.brokers.length ? 'tosend' : 'nomatch'; }
+      return o;
+    }
     const b = r.data.base; if (!b) return null;
     const rel = iso => Math.round((new Date(iso) - new Date()) / 6e4);
-    return {id:r.load_ref, ref:b.ref || '', shipper:b.shipper, contact:b.contact, ssales:b.ssales || {name:'', phone:''}, customer:b.customer,
+    const o = {id:r.load_ref, ref:b.ref || '', shipper:b.shipper, contact:b.contact, ssales:b.ssales || {name:'', phone:''}, customer:b.customer,
       from:b.from, to:b.to, km:b.km || "", ttype:b.ttype, tons:b.tons, goods:b.goods, pack:b.pack || '', odc:!!b.odc, note:b.note || '',
       pricing:b.pricing, sprice:b.sprice, adv:b.adv, balBy:b.balBy, credit:b.credit, posted:CLOCK + rel(b.posted_at), postedBy:b.postedBy,
       report:CLOCK + rel(b.report_at), owner:null, status:'tosend', mincut:500, brokers:[], own:[], offers:[], driver:null, memo:null, calls:[], events:[]};
+    o.brokers = matchBrokers(o); if (!o.brokers.length) o.status = 'nomatch';
+    return o;
   },
   toPatch(o, row) {
     const bids = (o.brokers || []).flatMap(b => (b.bids || []).map(x => x.rate));
     const off = (o.offers || [])[o.offers.length - 1] || {};
     const p = {stage: o.status, data: Object.assign({}, row.data, {placement: o, summary: Object.assign({}, row.data.summary, {stage_label: (ST[o.status] || [o.status])[0], best_bid: bids.length ? Math.min(...bids) : null})})};
-    if ((o.owner || null) !== (row.placement_owner || null)) { if (!row.placement_owner && o.owner === LS.profile.id) p.claim = true; else p.placement_owner = o.owner || null; }
+    if ((o.owner || null) !== (row.placement_owner || null)) { if (!row.placement_owner && o.owner === LS.profile.id && LS.profile.role !== 'super_admin') p.claim = true; else p.placement_owner = o.owner || null; }
     if (o.status === 'accepted' && row.team === 'placement') {
       const br = BROKERS[off.broker] || {}; const pad = n => String(n).padStart(2, '0');
       const fmt = m => { const d = new Date(NOW.getTime() + (m - CLOCK) * 6e4 + (CLOCK * 6e4)); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; };

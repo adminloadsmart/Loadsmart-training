@@ -834,12 +834,16 @@ window.LS_SEAT = (p) => {
 /* training: loads handed over by Placement come from the database; every change is saved */
 window.LS_SYNC = {
   module: 'tracking', teams: ['tracking', 'ap', 'closed'], list: LOADS, rerender: () => route(),
-  init({profiles}) { MEMBERS.length = 0; profiles.filter(p => p.active && p.team === 'tracking').forEach(p => MEMBERS.push({id:p.id, name:p.full_name, ini:p.full_name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(), role:'Tracking'})); },
-  fromRow(r) { return r.data.tracking ? L(r.data.tracking) : null; },
+  init({profiles, masters}) {
+    // Real shippers for Tracking's per-shipper lookups (contact, salesperson, GSTIN, pre-agreed charges).
+    masters.filter(m => m.type === 'shipper').forEach(m => { const d = m.data; if (!SHIPPERS[d.name]) SHIPPERS[d.name] = {contact:[d.contact_name || '', d.mobile || ''], sales:[d.salesperson || '', ''], pre:{loading:0, unloading:0}, gstin:d.gstin || '', physicalLR:false, adv:80}; });
+    MEMBERS.length = 0; profiles.filter(p => p.active && p.team === 'tracking').forEach(p => MEMBERS.push({id:p.id, name:p.full_name, ini:p.full_name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(), role:'Tracking'})); },
+  fromRow(r) { const t = r.data.tracking; if (!t) return null; if (!SHIPPERS[t.shipper]) SHIPPERS[t.shipper] = {contact:['', ''], sales:['', ''], pre:{loading:0, unloading:0}, gstin:'', physicalLR:false, adv:80}; return L(t); },
   toPatch(o, row) {
     const st = STAGES.find(x => x.id === o.stage);
     const p = {stage: o.stage, data: Object.assign({}, row.data, {tracking: o, summary: Object.assign({}, row.data.summary, {stage_label: st ? st.label.replace(/^./, c => c.toUpperCase()) : o.stage})})};
-    if ((o.claimedBy || null) !== (row.tracking_owner || null)) { if (!row.tracking_owner && o.claimedBy === LS.profile.id) p.claim = true; else p.tracking_owner = o.claimedBy || null; }
+    const who = o.claimedBy === 'super' ? LS.profile.id : (o.claimedBy || null);
+    if (who !== (row.tracking_owner || null)) { if (!row.tracking_owner && who === LS.profile.id && LS.profile.role !== 'super_admin') p.claim = true; else p.tracking_owner = who; }
     return p;
   }
 };
