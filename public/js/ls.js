@@ -7,14 +7,11 @@
   const TEAM_LABEL = { approval: 'Approval', placement: 'Placement', tracking: 'Tracking', ap: 'Payables', ar: 'Receivables', cs: 'CS', sales: 'Shipper Sales' };
   const isSA = (p) => p.role === 'super_admin';
   const MODULES = [
-    { id: 'console', label: 'Admin Console', desc: 'Team members, masters, settings, blacklist', href: '/console/', who: isSA },
-    { id: 'approval', label: 'Approval', desc: 'Verify onboarded users, post loads', href: '/console/#/approvals', who: (p) => isSA(p) || p.team === 'approval' },
+    { id: 'console', label: 'Super Admin', desc: 'All loads, team members, masters, settings, post as shipper', href: '/sa/#all-loads', who: isSA },
+    { id: 'approval', label: 'Approval', desc: 'Verify onboarded users, post loads', href: '/m/approval.html', who: (p) => isSA(p) || p.team === 'approval' },
     { id: 'placement', label: 'Placement', desc: 'Bids, truck and driver, load memo', href: '/m/placement.html', who: (p) => isSA(p) || p.team === 'placement' },
     { id: 'tracking', label: 'Tracking', desc: 'Trip stages, documents, advance, POD', href: '/m/tracking.html', who: (p) => isSA(p) || p.team === 'tracking' },
-    // Old practice snapshots, reachable by link only.
-    { id: 'super-admin', label: 'Super Admin (practice)', href: '/m/super-admin.html', who: isSA, hidden: true },
-    { id: 'masters', label: 'Masters (practice)', href: '/m/masters.html', who: isSA, hidden: true },
-    { id: 'users', label: 'Users', href: '/console/#/team', who: isSA, hidden: true },
+    { id: 'users', label: 'Users', href: '/sa/#team-members', who: isSA, hidden: true },
   ];
 
   const ACCT_CSS = `#ls-acct{position:fixed;left:12px;bottom:12px;z-index:2147483000;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:13px}
@@ -63,7 +60,7 @@
     profile = await getProfile();
     if (!profile || !profile.active) {
       await sb.auth.signOut();
-      location.replace('/?next=' + encodeURIComponent(location.pathname));
+      location.replace('/?next=' + encodeURIComponent(location.pathname + location.hash));
       return null;
     }
     if (moduleId) {

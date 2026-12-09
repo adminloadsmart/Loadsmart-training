@@ -2,7 +2,7 @@
 
 Hosted practice build of the Admin Console prototypes (Super Admin, Approval, Placement, Tracking).
 
-- `public/` static site served as Worker static assets
+- `public/` static site served as Worker static assets; `public/sa/` is built from `snapshots/super-admin.html` by `tools/build_sa.py`
 - `src/worker.js` Cloudflare Worker entry; `src/api/` handlers (user admin, setup, mock Vahan and Sarathi)
 - `wrangler.jsonc` Worker config. Secret to set in Cloudflare: `SUPABASE_SERVICE_ROLE_KEY`
 - `supabase/` database schema and security policies, run once in the Supabase SQL editor

@@ -64,7 +64,7 @@
       const d = await r.json();
       if (!r.ok) throw new Error(d.error || 'Setup failed.');
       await LS.login(body.username, body.password);
-      location.replace('/console/#/team');
+      location.replace('/sa/#team-members');
     } catch (err) {
       showErr(err.message); $('go').disabled = false; $('go').textContent = 'Create Super Admin';
     }
