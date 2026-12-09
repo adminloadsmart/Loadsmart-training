@@ -647,12 +647,35 @@
       const caret = el.parentElement.querySelector('button'); if (caret) caret.onclick = (e) => { e.preventDefault(); el.focus(); open(); };
     }
     // date pickers on the export's "Pick date and time" / "No deadline" buttons
+    // Date and time: a small popover under the field with a date and a time box, so both are set on purpose.
     const picker = (label, key) => {
       const div = $$('[role="button"]', sec).find((d) => d.textContent.trim() === label);
-      const inp = document.createElement('input'); inp.type = 'datetime-local'; inp.style.cssText = 'position:absolute;opacity:0;pointer-events:none;width:1px;height:1px';
-      div.style.position = 'relative'; div.appendChild(inp);
-      div.onclick = () => { try { inp.showPicker(); } catch { inp.focus(); } };
-      inp.onchange = () => { post.v[key] = inp.value; psLoad(); };
+      const open = () => {
+        document.querySelectorAll('.sx-dtp').forEach((x) => x.remove());
+        const cur = post.v[key] || '';
+        const pop = document.createElement('div'); pop.className = 'sx-menu sx-dtp'; pop.setAttribute('role', 'dialog'); pop.setAttribute('aria-label', label);
+        const r = div.getBoundingClientRect(); pop.style.left = r.left + 'px'; pop.style.top = (r.bottom + 6) + 'px'; pop.style.padding = '12px'; pop.style.width = Math.max(280, r.width) + 'px';
+        pop.innerHTML = `<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+            <label style="font-size:12px;color:#64748b">Date<input type="date" style="display:block;width:100%;margin-top:4px;height:38px;border:1px solid #e2e8f0;border-radius:8px;padding:0 8px;font:inherit;color:#0f172a"></label>
+            <label style="font-size:12px;color:#64748b">Time<input type="time" style="display:block;width:100%;margin-top:4px;height:38px;border:1px solid #e2e8f0;border-radius:8px;padding:0 8px;font:inherit;color:#0f172a"></label></div>
+          <p class="sx-dtp-err" style="color:#b91c1c;font-size:12px;margin:6px 0 0;min-height:0"></p>
+          <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+            <button type="button" data-x="clear" style="height:34px;padding:0 12px;border-radius:8px;border:1px solid #e2e8f0;background:#fff;font:inherit;font-size:13px">Clear</button>
+            <button type="button" data-x="ok" style="height:34px;padding:0 14px;border-radius:8px;border:0;background:hsl(var(--primary,221 83% 53%));color:#fff;font:inherit;font-size:13px;font-weight:600">Done</button></div>`;
+        document.body.appendChild(pop);
+        const [d, t] = pop.querySelectorAll('input'); d.value = cur.slice(0, 10); t.value = cur.slice(11, 16);
+        const pad = (n) => String(n).padStart(2, '0'), now = new Date(); d.min = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+        d.focus();
+        const close = () => { pop.remove(); document.removeEventListener('mousedown', out, true); };
+        const out = (e) => { if (!pop.contains(e.target) && !div.contains(e.target)) close(); };
+        setTimeout(() => document.addEventListener('mousedown', out, true), 0);
+        pop.querySelector('[data-x=clear]').onclick = () => { post.v[key] = ''; close(); psLoad(); };
+        pop.querySelector('[data-x=ok]').onclick = () => {
+          if (!d.value || !t.value) { pop.querySelector('.sx-dtp-err').textContent = 'Pick both a date and a time.'; return; }
+          post.v[key] = d.value + 'T' + t.value; close(); psLoad();
+        };
+      };
+      div.onclick = open; div.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); } };
       return div;
     };
     sec._pick = picker('Pick date and time', 'report_at'); sec._deliv = picker('No deadline', 'deliver_at');
