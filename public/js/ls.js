@@ -4,15 +4,17 @@
   const cfg = window.LS_CONFIG;
   const sb = window.supabase.createClient(cfg.url, cfg.key, { auth: { persistSession: true, autoRefreshToken: true } });
 
-  const TEAM_LABEL = { approval: 'Approval', placement: 'Placement', tracking: 'Tracking', ap: 'Accounts Payable', ar: 'Accounts Receivable' };
+  const TEAM_LABEL = { approval: 'Approval', placement: 'Placement', tracking: 'Tracking', ap: 'Payables', ar: 'Receivables', cs: 'CS', sales: 'Shipper Sales' };
   const isSA = (p) => p.role === 'super_admin';
   const MODULES = [
-    { id: 'users', label: 'Users', desc: 'Create users, set teams, reset passwords', href: '/admin/users.html', who: isSA },
-    { id: 'super-admin', label: 'Super Admin', desc: 'Super Admin console', href: '/m/super-admin.html', who: isSA },
-    { id: 'masters', label: 'Masters', desc: 'Shippers, brokers, lanes and other masters', href: '/m/masters.html', who: isSA },
-    { id: 'approval', label: 'Approval', desc: 'Verify onboarded users, post loads', href: '/m/approval.html', who: (p) => isSA(p) || p.team === 'approval' },
+    { id: 'console', label: 'Admin Console', desc: 'Team members, masters, settings, blacklist', href: '/console/', who: isSA },
+    { id: 'approval', label: 'Approval', desc: 'Verify onboarded users, post loads', href: '/console/#/approvals', who: (p) => isSA(p) || p.team === 'approval' },
     { id: 'placement', label: 'Placement', desc: 'Bids, truck and driver, load memo', href: '/m/placement.html', who: (p) => isSA(p) || p.team === 'placement' },
     { id: 'tracking', label: 'Tracking', desc: 'Trip stages, documents, advance, POD', href: '/m/tracking.html', who: (p) => isSA(p) || p.team === 'tracking' },
+    // Old practice snapshots, reachable by link only.
+    { id: 'super-admin', label: 'Super Admin (practice)', href: '/m/super-admin.html', who: isSA, hidden: true },
+    { id: 'masters', label: 'Masters (practice)', href: '/m/masters.html', who: isSA, hidden: true },
+    { id: 'users', label: 'Users', href: '/console/#/team', who: isSA, hidden: true },
   ];
 
   const ACCT_CSS = `#ls-acct{position:fixed;left:12px;bottom:12px;z-index:2147483000;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:13px}
@@ -36,7 +38,7 @@
     return error ? null : data;
   }
 
-  function modulesFor(p) { return MODULES.filter((m) => m.who(p)); }
+  function modulesFor(p) { return MODULES.filter((m) => m.who(p) && !m.hidden); }
   function roleLabel(p) { return isSA(p) ? 'Super Admin' : `${TEAM_LABEL[p.team] || p.team} team`; }
 
   async function login(username, password) {

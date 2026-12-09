@@ -1,14 +1,16 @@
 // Super Admin user management.
 // POST  /api/users  { username, full_name, password, role, team }          → create
 // PATCH /api/users  { id, full_name?, team?, role?, active?, password? }   → change
-import { json, fail, checkEnv, rest, authAdmin, requireSuperAdmin, validateNewUser, createUser, TEAMS } from '../../lib/sb.js';
+import { json, fail, checkEnv, rest, authAdmin, requireSuperAdmin, validateNewUser, createUser, pickExtras, TEAMS } from '../../lib/sb.js';
 
 export async function onRequestPost({ request, env }) {
   const bad = checkEnv(env); if (bad) return bad;
   const [me, denied] = await requireSuperAdmin(request, env); if (denied) return denied;
   try {
-    const [u, err] = validateNewUser(await request.json());
+    const body = await request.json();
+    const [u, err] = validateNewUser(body);
     if (err) return fail(err);
+    try { u.extras = pickExtras(body); } catch (e) { return fail(e.message); }
     const taken = await rest(env, `profiles?username=eq.${encodeURIComponent(u.username)}&select=id`);
     if (taken.length) return fail('That username is taken.', 409);
     const profile = await createUser(env, u, me.id);
@@ -26,7 +28,8 @@ export async function onRequestPatch({ request, env }) {
     if (!b.id) return fail('Missing user.');
     if (b.id === me.id && (b.active === false || b.role === 'member')) return fail('You cannot deactivate or demote yourself.');
 
-    const patch = {};
+    let patch;
+    try { patch = pickExtras(b); } catch (e) { return fail(e.message); }
     if (b.full_name !== undefined) {
       if (String(b.full_name).trim().length < 2) return fail('Enter the full name.');
       patch.full_name = String(b.full_name).trim();

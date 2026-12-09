@@ -25,6 +25,7 @@
   const mods = LS.modulesFor(p);
   // A member has one team: take them straight to it.
   if (p.role !== 'super_admin' && mods.length === 1) return location.replace(mods[0].href);
+  if (p.role !== 'super_admin' && !mods.length) { document.getElementById('who').textContent = p.full_name; }
   document.getElementById('who').textContent = `${p.full_name} · ${LS.roleLabel(p)}`;
   document.getElementById('hi').textContent = `Welcome, ${p.full_name.split(' ')[0]}`;
   document.getElementById('role').textContent = 'Pick a module to open.';
