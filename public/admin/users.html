@@ -98,7 +98,7 @@
 
   $('add').onclick = () => open('Add user', 'They log in with this username and password. Share it with them directly.', `
     <div class="field"><label for="a-n">Full name</label><input class="input" id="a-n" autocomplete="off"></div>
-    <div class="field"><label for="a-u">Username</label><input class="input" id="a-u" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="this.value=this.value.toLowerCase().replace(/\\s/g,'')"><span class="hint">3 to 30 lowercase letters, numbers, dot, dash or underscore</span></div>
+    <div class="field"><label for="a-u">Username</label><input class="input" id="a-u" autocomplete="off" autocapitalize="none" spellcheck="false" oninput="this.value=this.value.toLowerCase().replace(/\\s/g,'')"><span class="hint">An email address, or a short name like rahul.k</span></div>
     <div class="field"><label for="a-p">Password</label><input class="input" id="a-p" autocomplete="new-password"><span class="hint">At least 8 characters</span></div>
     <div class="field"><label for="a-r">Access</label><select class="select" id="a-r">${teamOptions('placement')}<option value="super_admin">Super Admin (sees everything)</option></select></div>`,
     async () => {

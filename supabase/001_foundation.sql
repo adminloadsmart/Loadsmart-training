@@ -6,7 +6,7 @@
 -- ───────────────────────── Users ─────────────────────────
 create table if not exists public.profiles (
   id          uuid primary key references auth.users(id) on delete cascade,
-  username    text not null unique check (username ~ '^[a-z0-9._-]{3,30}$'),
+  username    text not null unique check (length(username) <= 80 and username ~ '^([a-z0-9._-]{3,30}|[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,})$'),
   full_name   text not null check (length(trim(full_name)) between 2 and 80),
   role        text not null check (role in ('super_admin','member')),
   team        text check (team in ('approval','placement','tracking','ap','ar')),

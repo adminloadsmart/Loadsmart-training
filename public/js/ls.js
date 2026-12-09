@@ -40,7 +40,8 @@
   function roleLabel(p) { return isSA(p) ? 'Super Admin' : `${TEAM_LABEL[p.team] || p.team} team`; }
 
   async function login(username, password) {
-    const email = `${String(username).trim().toLowerCase()}@${cfg.emailDomain}`;
+    const u = String(username).trim().toLowerCase();
+    const email = u.includes('@') ? u : `${u}@${cfg.emailDomain}`;
     const { error } = await sb.auth.signInWithPassword({ email, password });
     if (error) {
       if (/banned/i.test(error.message)) throw new Error('This user has been deactivated. Ask Super Admin.');
