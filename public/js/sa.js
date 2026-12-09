@@ -8,6 +8,8 @@
   const isSA = me.role === 'super_admin';
   sb.rpc('touch_me').then(() => {});
 
+  // The export also placed a static copy of the Post as Shipper form after the screens; hide it.
+  [...document.body.children].forEach((el) => { if (el.tagName !== 'SCRIPT' && !el.querySelector('.xp-screen') && !/^sx-/.test(el.className || '')) el.style.display = 'none'; });
   S.collectBadges();
   S.captureTemplates();
   S.stripNotes();
