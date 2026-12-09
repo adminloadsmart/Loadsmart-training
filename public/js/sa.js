@@ -506,8 +506,9 @@
     S.show('post-as-shipper');
     const sec = S.section('post-as-shipper');
     const list = $$('main button[type="button"]', sec).filter((b) => b.querySelector('span') && !/^Continue$/.test(b.textContent.trim()));
-    const box = list[0]?.parentElement;
-    if (box && !box._tpl) { box._tpl = { ok: list[0].cloneNode(true), no: list[list.length - 1].cloneNode(true) }; }
+    // Each shipper row is <li><button>…</button></li> inside the export's list.
+    const box = sec._shipBox || (sec._shipBox = list[0]?.closest('ul, ol') || list[0]?.parentElement);
+    if (box && !box._tpl) { const li = (b) => b.closest('li') || b; box._tpl = { ok: li(list[0]).cloneNode(true), no: li(list[list.length - 1]).cloneNode(true) }; }
     const inp = $('input[aria-label="Search shipper"]', sec);
     if (inp && !inp._sx) { inp._sx = 1; inp.oninput = () => { post.q = inp.value.toLowerCase(); postAsShipper(); }; }
     const rows = D.shipper.filter((s) => matches(post.q, s.name, s.city, s.gstin)).sort((a, b) => (a.status === 'approved' ? 0 : 1) - (b.status === 'approved' ? 0 : 1));
@@ -515,12 +516,13 @@
       box.innerHTML = '';
       for (const s of rows) {
         const ok = s.status === 'approved';
-        const b = (ok ? box._tpl.ok : box._tpl.no).cloneNode(true);
+        const item = (ok ? box._tpl.ok : box._tpl.no).cloneNode(true);
+        const b = item.matches('button') ? item : item.querySelector('button');
         S.setTexts(b, ok ? [s.name, `${s.city} · ${s.gstin}`, 'Approved'] : [s.name, `${s.city} · ${s.gstin}`, s.status === 'blacklisted' ? 'Blacklisted, so loads cannot be posted for them.' : 'Not approved yet, so loads cannot be posted for them.', STATUS[s.status] || s.status]);
         if (!ok) b.setAttribute('disabled', ''); else b.removeAttribute('disabled');
         if (post.shipper?.key === s.key) b.style.boxShadow = '0 0 0 2px hsl(var(--primary))';
         b.onclick = () => { if (ok) { post.shipper = s; postAsShipper(); } };
-        box.appendChild(b);
+        box.appendChild(item);
       }
       if (!rows.length) box.innerHTML = '<p style="padding:16px;color:hsl(var(--muted-foreground))">No shipper matches.</p>';
     }
