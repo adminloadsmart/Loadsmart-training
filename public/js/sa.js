@@ -51,6 +51,9 @@
     .on('postgres_changes', { event: '*', schema: 'public', table: 'approvals' }, () => later())
     .subscribe();
   function later() { clearTimeout(rt); rt = setTimeout(async () => { if ($('.sx-dw')) return; await loadAll(); render(); }, 500); }
+  // Backup to live updates: re-read every 15 s while the page is in view (not on the post form, which keeps its typing).
+  setInterval(() => { if (document.visibilityState === 'visible' && !$('.sx-dw') && !['post-as-shipper', 'settings'].includes(current)) later(); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && current !== 'post-as-shipper') later(); });
 
   // ───────────── chrome: avatar menu, bell, sidebar ─────────────
   for (const sec of $$('.xp-screen')) {

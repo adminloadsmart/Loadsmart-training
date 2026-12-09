@@ -29,7 +29,7 @@ window.LSync = async function (cfg) {
         if (patch.claim) { delete patch.claim; await sb.rpc('claim_load', { p_load: id }); }
         const { data, error } = await sb.from('loads').update(patch).eq('id', id).select().single();
         if (error) { console.error('save failed', error); showErr(error.message); continue; }
-        saved.set(id, j); rows.set(id, data);
+        saved.set(id, j); rows.set(id, data); sig = '';
       }
     } finally { busy = false; }
   }
@@ -44,15 +44,24 @@ window.LSync = async function (cfg) {
   setInterval(flush, 4000);
   window.addEventListener('beforeunload', flush);
   // Changes by other users: refresh loads this user has not changed locally.
-  let rt;
+  // Pick up other users' changes: live updates when they arrive, and a check every 15 s as a backup.
+  let rt, sig = '';
+  const sigOf = (rows) => rows.map((r) => r.id + ':' + r.updated_at).join('|');
+  sig = sigOf(ld.data || []);
+  async function refresh(force) {
+    await flush();
+    const { data } = await sb.from('loads').select('*').in('team', cfg.teams).order('created_at');
+    if (!data) return;
+    const s = sigOf(data);
+    if (!force && s === sig) return;
+    const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '');
+    const drawerOpen = document.querySelector('.drawer.open, .drawer[aria-hidden="false"], [role="dialog"][aria-modal="true"]');
+    if (typing || drawerOpen) return; // try again on the next check
+    sig = s; apply(data); cfg.rerender();
+  }
   sb.channel('sync-' + cfg.module).on('postgres_changes', { event: '*', schema: 'public', table: 'loads' }, () => {
-    clearTimeout(rt);
-    rt = setTimeout(async () => {
-      await flush();
-      const { data } = await sb.from('loads').select('*').in('team', cfg.teams).order('created_at');
-      const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName || '');
-      if (!data || typing) return;
-      apply(data); cfg.rerender();
-    }, 600);
+    clearTimeout(rt); rt = setTimeout(() => refresh(true), 600);
   }).subscribe();
+  setInterval(() => { if (document.visibilityState === 'visible') refresh(false); }, 15000);
+  document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refresh(false); });
 };
