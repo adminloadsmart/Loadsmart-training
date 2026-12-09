@@ -118,7 +118,7 @@
       if (!p) return;
       sb.rpc('touch_me').then(() => {});
       const add = () => {
-        if (typeof window.LS_SEAT === 'function') { try { window.LS_SEAT(p); } catch (e) { console.error(e); } }
+        (async () => { try { if (window.LS_SYNC && window.LSync) await window.LSync(window.LS_SYNC); if (typeof window.LS_SEAT === 'function') window.LS_SEAT(p); } catch (e) { console.error(e); } })();
         if (typeof window.LS_SEAT === 'function') {
           // The avatar in the top bar opens a small menu with Sign out.
           document.addEventListener('click', (e) => {

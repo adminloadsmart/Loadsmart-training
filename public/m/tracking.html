@@ -4,6 +4,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="/js/config.js"></script>
 <script src="/js/ls.js"></script>
+<script src="/js/sync.js"></script>
 <script>LS.protect("tracking")</script><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Tracking · Loadsmart Admin</title>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -825,8 +826,20 @@ let seq = 4000;
 window.LS_SEAT = (p) => {
   const ini = p.full_name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase();
   if (p.role === 'super_admin') { Object.assign(SUPER, {name:p.full_name, ini}); S.me = 'super'; }
-  else { MEMBERS.unshift({id:'me', name:p.full_name, ini, role:'Tracking'}); S.me = 'me'; }
+  else { if (!MEMBERS.some(m => m.id === p.id)) MEMBERS.unshift({id:p.id, name:p.full_name, ini, role:'Tracking'}); S.me = p.id; }
   S.q = ''; S.memberFilter = 'all'; location.hash = isSA() ? '#all' : '#my'; route();
+};
+/* training: loads handed over by Placement come from the database; every change is saved */
+window.LS_SYNC = {
+  module: 'tracking', teams: ['tracking', 'ap', 'closed'], list: LOADS, rerender: () => route(),
+  init({profiles}) { MEMBERS.length = 0; profiles.filter(p => p.active && p.team === 'tracking').forEach(p => MEMBERS.push({id:p.id, name:p.full_name, ini:p.full_name.split(/\s+/).map(w=>w[0]).slice(0,2).join('').toUpperCase(), role:'Tracking'})); },
+  fromRow(r) { return r.data.tracking ? L(r.data.tracking) : null; },
+  toPatch(o, row) {
+    const st = STAGES.find(x => x.id === o.stage);
+    const p = {stage: o.stage, data: Object.assign({}, row.data, {tracking: o, summary: Object.assign({}, row.data.summary, {stage_label: st ? st.label.replace(/^./, c => c.toUpperCase()) : o.stage})})};
+    if ((o.claimedBy || null) !== (row.tracking_owner || null)) { if (!row.tracking_owner && o.claimedBy === LS.profile.id) p.claim = true; else p.tracking_owner = o.claimedBy || null; }
+    return p;
+  }
 };
 
 const uid = p => p + (++seq);

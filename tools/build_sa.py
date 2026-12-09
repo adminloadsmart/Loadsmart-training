@@ -14,6 +14,13 @@ src = re.sub(r'<nav class="xp-bar">.*?</nav>', '', src, count=1, flags=re.S)
 last = src.rfind('<script>')
 src = src[:last] + src[src.index('</script>', last) + len('</script>'):]
 
+# 1b. Post as Shipper is exported as three screens with no form in them; keep the first as
+#     'post-as-shipper' (the app draws the steps) and drop the other two.
+src = src.replace('<section class="xp-screen" id="1-pick-the-shipper">', '<section class="xp-screen" id="post-as-shipper">')
+for sid in ('2-the-load-form', '3-posted'):
+    src = re.sub(r'<section class="xp-screen" id="%s">.*?</section>' % sid, '', src, count=1, flags=re.S)
+src = re.sub(r'href="#(1-pick-the-shipper|2-the-load-form|3-posted)"', 'href="#post-as-shipper"', src)
+
 # 2. Full-height screens now that the bar is gone; hide every screen until the app picks one.
 src = src.replace('</head>', '''<style>:root{--xp-nav:0px}</style>
 <link rel="stylesheet" href="/css/snap.css">
