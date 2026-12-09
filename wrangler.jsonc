@@ -8,7 +8,9 @@
     "directory": "./public",
     "binding": "ASSETS",
     "html_handling": "auto-trailing-slash",
-    "not_found_handling": "404-page"
+    "not_found_handling": "404-page",
+    // Server code answers /api/* before any static file or the 404 page.
+    "run_worker_first": ["/api/*"]
   },
   "observability": { "enabled": true },
   // Public value. The service key is a dashboard secret: SUPABASE_SERVICE_ROLE_KEY.
