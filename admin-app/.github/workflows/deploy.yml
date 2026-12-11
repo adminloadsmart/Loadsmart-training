@@ -1,0 +1,82 @@
+name: Node.js CI
+ 
+on:
+  push:
+    branches:
+      - staging
+ 
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      # Next.js reaches Node's default heap limit while running TypeScript.
+      NODE_OPTIONS: --max-old-space-size=2048
+ 
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+ 
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+ 
+      - name: Install Dependencies
+        run: npm ci
+ 
+      - name: Run Lint
+        run: npm run lint
+ 
+      - name: Build Project
+        run: npm run build
+ 
+  # deploy-staging:
+  #   needs: build
+  #   runs-on: ubuntu-latest
+  #   if: github.ref == 'refs/heads/staging'
+ 
+  #   steps:
+  #     - name: Deploy to staging server
+  #       uses: appleboy/ssh-action@v1
+  #       with:
+  #         host: ${{ secrets.SSH_HOST_STAGING }}
+  #         username: ${{ secrets.SSH_USER_STAGING }}
+  #         key: ${{ secrets.SSH_PRIVATE_KEY_STAGING }}
+  #         port: ${{ secrets.SSH_PORT_STAGING || 22 }}
+  #         script: |
+  #           set -euo pipefail
+  #           export NODE_OPTIONS=--max-old-space-size=2048
+  #           cd /var/www/loadsmart/loadsmart_admin/loadsmart-V2-superadmin-frontend
+  #           git fetch origin staging
+  #           git reset --hard origin/staging
+  #           git clean -fd
+  #           npm ci
+  #           npm run build
+  #           pm2 restart loadsmart_admin
+  #           echo "Deployed $(git log -1 --oneline)"
+ 
+  # deploy-production:
+  #   needs: build
+  #   runs-on: ubuntu-latest
+  #   if: github.ref == 'refs/heads/main'
+ 
+  #   steps:
+  #     - name: Deploy to production server
+  #       uses: appleboy/ssh-action@v1
+  #       with:
+  #         host: ${{ secrets.SSH_HOST_PROD }}
+  #         username: ${{ secrets.SSH_USER_PROD }}
+  #         key: ${{ secrets.SSH_PRIVATE_KEY_PROD }}
+  #         port: ${{ secrets.SSH_PORT_PROD || 22 }}
+  #         script: |
+  #           set -euo pipefail
+  #           export NODE_OPTIONS=--max-old-space-size=2048
+  #           cd /var/www/loadsmart/loadsmart_admin/loadsmart-V2-superadmin-frontend
+  #           git fetch origin main
+  #           git reset --hard origin/main
+  #           git clean -fd
+  #           npm ci
+  #           npm run build
+  #           pm2 restart loadsmart_admin
+  #           echo "Deployed $(git log -1 --oneline)"
