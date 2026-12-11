@@ -1,0 +1,32 @@
+/* The export's own chrome — everything else is the app's stylesheet. */
+body { margin: 0; }
+.xp-screen { display: none; }
+.xp-screen[data-active="true"] { display: block; }
+.xp-toast-host { position: fixed; right: 24px; bottom: 24px; z-index: 80; }
+.xp-toast { animation: xp-in .18s ease-out; max-width: 420px; }
+@keyframes xp-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .xp-toast { animation: none; } }
+/* A few utilities the source stylesheet did not ship, written the same way it writes its own */
+.border-l-primary { border-left-color: hsl(var(--primary)); }
+.border-l-destructive { border-left-color: hsl(var(--destructive)); }
+.border-l-blue-500 { border-left-color: #3b82f6; }
+.ring-destructive { --tw-ring-color: hsl(var(--destructive)); }
+.ring-blue-500 { --tw-ring-color: #3b82f6; }
+.hover\:bg-primary\/20:hover { background-color: hsl(var(--primary) / .2); }
+.hover\:text-destructive:hover { color: hsl(var(--destructive)); }
+.grid-cols-\[170px_1fr\] { grid-template-columns: 170px 1fr; }
+.h-\[260px\] { height: 260px; }
+.max-h-\[90vh\] { max-height: 90vh; }
+.max-w-\[640px\] { max-width: 640px; }
+.w-\[320px\] { width: 320px; }
+.rounded-t-\[14px\] { border-top-left-radius: 14px; border-top-right-radius: 14px; }
+.z-40 { z-index: 40; }
+/* keep the window itself from scrolling: the shell's own padding and border are 18px */
+.xp-screen .h-screen { height: calc(100vh - 18px); }
+/* dialogs and drawers sit under the prototype bar, not behind it */
+
+.top-2 { top: .5rem; }
+.w-\[360px\] { width: 360px; }
+.top-\[22px\] { top: 22px; }
+.z-30 { z-index: 30; }
+.max-h-72 { max-height: 18rem; }
