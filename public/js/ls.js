@@ -11,6 +11,7 @@
     { id: 'approval', label: 'Approval', desc: 'Verify onboarded users, post loads', href: '/m/approval.html', who: (p) => isSA(p) || p.team === 'approval' },
     { id: 'placement', label: 'Placement', desc: 'Bids, truck and driver, load memo', href: '/m/placement.html', who: (p) => isSA(p) || p.team === 'placement' },
     { id: 'tracking', label: 'Tracking', desc: 'Trip stages, documents, advance, POD', href: '/m/tracking.html', who: (p) => isSA(p) || p.team === 'tracking' },
+    { id: 'ap', label: 'Payables', desc: 'Original POD, carrier balance, payments', href: '/m/payables.html', who: (p) => isSA(p) || p.team === 'ap' },
     { id: 'users', label: 'Users', href: '/sa/#team-members', who: isSA, hidden: true },
   ];
 

@@ -66,11 +66,12 @@
       const bell = av.previousElementSibling;
       if (bell && bell.tagName === 'BUTTON') bell.onclick = () => S.toast('Notifications are not part of the training environment.');
     }
-    // Sidebar items outside this screen set: Placement and Tracking open their modules; the rest are not in training.
+    // Sidebar items outside this screen set: Placement, Tracking and Payables open their modules; the rest are not in training.
     for (const a of $$('aside a, aside button', sec)) {
       const t = a.textContent.trim(); const h = a.getAttribute('href') || '';
       if (t === 'Placement') { a.setAttribute('href', '/m/placement.html'); continue; }
       if (t === 'Tracking') { a.setAttribute('href', '/m/tracking.html'); continue; }
+      if (t === 'Payables') { a.setAttribute('href', '/m/payables.html'); continue; }
       if (!h.startsWith('#') || h === '#') a.onclick = (e) => { e.preventDefault(); S.toast(`${t} is not part of the training environment yet.`); };
     }
     // The Approval team's queue is wired in a later step; hide its links for now.

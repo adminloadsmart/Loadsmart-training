@@ -842,6 +842,8 @@ window.LS_SYNC = {
   toPatch(o, row) {
     const st = STAGES.find(x => x.id === o.stage);
     const p = {stage: o.stage, data: Object.assign({}, row.data, {tracking: o, summary: Object.assign({}, row.data.summary, {stage_label: st ? st.label.replace(/^./, c => c.toUpperCase()) : o.stage})})};
+    // Delivered: the load goes to Payables (Tracking still sees it and can keep working it).
+    if ((o.stage === 'dwo' || o.stage === 'dwi') && row.team === 'tracking') p.team = 'ap';
     const who = o.claimedBy === 'super' ? LS.profile.id : (o.claimedBy || null);
     if (who !== (row.tracking_owner || null)) { if (!row.tracking_owner && who === LS.profile.id && LS.profile.role !== 'super_admin') p.claim = true; else p.tracking_owner = who; }
     return p;
