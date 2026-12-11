@@ -25,7 +25,7 @@ function carrierFrom(c, br){
   const pan = (br.pan || c.pan || '').toUpperCase();
   return {name, type: c.type || 'Broker', panCat: PAN_CAT[pan[3]] || c.panCat || 'Firm', pan,
     aadhaarLinked: br.aadhaar_linked === false ? false : c.aadhaarLinked !== false, declaration: !!(br.declaration || c.declaration),
-    phone: c.phone || br.mobile || '', bank: masterBank(name, br)};
+    phone: c.phone || br.mobile || '', bank: !br.bank && c.bank === null ? null : masterBank(name, br.bank ? br : Object.assign({}, br, {bank: c.bank}))};
 }
 const DOC_LABEL = {lr:'Signed LR', invoice:'Goods invoice', ewb:'E-way bill', slip:'Loading slip', weigh:'Weighing slip', photos:'Loaded truck photos', elr:'e-LR, unsigned', pod:'POD image, front and back', other:'Document'};
 function docsFrom(t){
@@ -63,7 +63,7 @@ function apFromRow(r){
     charges: chargesFrom(t), outcome: issue ? 'issue' : 'clean',
     issue: issue ? [t.pod && t.pod.issueType, t.pod && t.pod.remarks].filter(Boolean).join('. ') || 'Delivered with issues' : null,
     ar: r.data.ar || (issue ? {shipperPaid: false} : null),
-    originalPodShipper: /original/i.test(shp.pod_type || shp.pod || ''),
+    originalPodShipper: /original/i.test(shp.pod_type || shp.pod || '') || !!t.originalPodShipper,
     docs: docsFrom(t), claimedBy: ownerToId(r.ap_owner),
     activity: [{t: issue ? 'POD image uploaded, delivered with issues' : 'POD image uploaded by Tracking', by: 'Tracking', at: podStamp}]
   };
