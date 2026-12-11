@@ -25,7 +25,7 @@ const d = (days: number, h = 11) => {
 export const entries: BlacklistEntry[] = [
   {
     id: 'bl-1', partyType: 'driver', partyId: 'drv-narasimha', name: 'Narasimha Reddy',
-    detail: 'Deccan Freight Lines · Transport HMV', viaBroker: null,
+    detail: 'Deccan Freight Lines · Transport HMV',
     identifiers: { phones: ['9701945520'], dlNo: 'TS0920180066402' },
     reasonCode: 'Left the load', reason: 'Left the truck twice after loading (LD-260311, LD-260342) and did not answer calls.',
     blacklistedBy: 'Umar', blacklistedAt: d(25), status: 'blacklisted',
@@ -33,30 +33,30 @@ export const entries: BlacklistEntry[] = [
   },
   {
     id: 'bl-2', partyType: 'shipper', partyId: 'shp-qabuc1', name: 'QA-BU-C1 Industries',
-    detail: 'Mumbai · Chemicals', viaBroker: null,
+    detail: 'Mumbai · Chemicals',
     identifiers: { gstin: '27AADCQ1234F1Z5', pan: 'AADCQ1234F', phones: ['9820011452'] },
     reasonCode: 'Repeated short payments', reason: 'Short paid four invoices with no explanation; ₹4.2 lakh outstanding past 60 days.',
     blacklistedBy: 'Umar', blacklistedAt: d(26), status: 'blacklisted',
     catches: [{ at: d(3, 10), where: 'signup', matchedOn: 'pan', value: 'AADCQ1234F', note: 'New sign-up as “QBC Chem Traders”' }],
   },
   {
-    id: 'bl-3', partyType: 'fleet_owner', partyId: null, name: 'Parbhat Singh',
-    detail: 'Sirhind · 2 trucks', viaBroker: { id: 'brk-sainfreight', name: 'Sain Freight Movers' },
-    identifiers: { pan: 'BQRPS4471K', phones: ['9872203311'], vehicles: ['PB 23 K 4410', 'PB 23 M 0932'] },
-    reasonCode: 'Backed out after accepting', reason: 'Pulled the truck after the memo was accepted for a better rate, twice in one week.',
+    id: 'bl-3', partyType: 'truck', partyId: null, name: 'PB 23 K 4410',
+    detail: 'Truck · last placed by Sain Freight Movers',
+    identifiers: { phones: [], vehicles: ['PB 23 K 4410'] },
+    reasonCode: 'Backed out after accepting', reason: 'Truck pulled out after the memo was accepted, twice in one week (LD-260318, LD-260331).',
     blacklistedBy: 'Umar', blacklistedAt: d(27), status: 'blacklisted',
     catches: [{ at: d(9, 17), where: 'truck', matchedOn: 'vehicle', value: 'PB 23 K 4410', note: 'Offered by Punjab Roadlines on LD-260352' }],
   },
   {
     id: 'bl-4', partyType: 'broker', partyId: 'brk-punjabgoods', name: 'Punjab Goods Co',
-    detail: 'Ludhiana · Gurmeet Singh', viaBroker: null,
+    detail: 'Ludhiana · Gurmeet Singh',
     identifiers: { pan: 'AAHFP8765N', phones: ['9814011223'] },
     reasonCode: 'Documents did not match', reason: 'Two trucks placed with RC papers that did not match the vehicle on site.',
     blacklistedBy: 'Umar', blacklistedAt: d(32), status: 'blacklisted', catches: [],
   },
   {
     id: 'bl-5', partyType: 'broker', partyId: 'brk-ganesh', name: 'Ganesh Road Carriers',
-    detail: 'Indore · Ramesh Patidar', viaBroker: null,
+    detail: 'Indore · Ramesh Patidar',
     identifiers: { pan: 'AAGFG2210Q', phones: ['9826044120'] },
     reasonCode: 'Other', reason: 'Disputed detention charges; settled.',
     blacklistedBy: 'Umar', blacklistedAt: d(60), status: 'lifted',
@@ -77,30 +77,31 @@ export const candidates: Record<BlacklistPartyType, BlacklistCandidate[]> = {
     { id: 'brk-sainfreight', partyType: 'broker', name: 'Sain Freight Movers', detail: 'Rajpura · Harjit Sain', identifiers: { pan: 'AAPFS9081B', phones: ['9779001234'] }, openLoads: [] },
     { id: 'brk-fastline', partyType: 'broker', name: 'Fastline Carriers', detail: 'Ludhiana · Vinod Thakur', identifiers: { pan: 'AABFF6612C', phones: ['9815670044'] }, openLoads: [] },
   ],
-  fleet_owner: [
-    { id: 'fo-jagdeep', partyType: 'fleet_owner', name: 'Jagdeep Transport Co', detail: 'Moga · 6 trucks', identifiers: { pan: 'AAJFJ1102R', phones: ['9814455012'], vehicles: ['PB 29 R 1180', 'PB 29 R 2241'] }, openLoads: [] },
-  ],
   driver: [
     { id: 'drv-mukesh', partyType: 'driver', name: 'Mukesh Yadav', detail: 'Balaji Roadways', identifiers: { phones: ['9416022110'], dlNo: 'HR1320150034412' }, openLoads: [load('LD-260401', 'Jhajjar → Lucknow', 'Reached Loading Point')] },
     { id: 'drv-satnam', partyType: 'driver', name: 'Satnam Singh', detail: 'Fastline Carriers', identifiers: { phones: ['9876501122'], dlNo: 'PB1020170045521' }, openLoads: [] },
   ],
+  truck: [],
 };
 
-const ownersBehind: Record<string, BlacklistCandidate[]> = {
-  'brk-sainfreight': [
-    { id: 'fo-kuldeep', partyType: 'fleet_owner', name: 'Kuldeep Singh', detail: 'Rajpura · RC owner of PB 11 CK 2201', identifiers: { pan: 'CKLPS2290A', phones: ['9888701122'], vehicles: ['PB 11 CK 2201'] }, openLoads: [] },
-  ],
-  'brk-fastline': [
-    { id: 'fo-harpal', partyType: 'fleet_owner', name: 'Harpal Logistics', detail: 'Khanna · RC owner of PB 26 F 9910', identifiers: { pan: 'AAHFH4410E', phones: ['9814012299'], vehicles: ['PB 26 F 9910', 'PB 26 F 9911'] }, openLoads: [load('LD-260395', 'Ankleshwar → Indore', 'In Transit for Unloading')] },
-  ],
+// Trucks on open loads (Truck Assigned until Closed) in the sample data.
+const trucksOnLoads: Record<string, { detail: string; loads: ReturnType<typeof load>[] }> = {
+  MH12QR4419: { detail: 'On LD-260408 with Sai Transport', loads: [load('LD-260408', 'Mumbai → Nagpur', 'Truck Assigned')] },
+  HR55AB2210: { detail: 'On LD-260401 with Balaji Roadways', loads: [load('LD-260401', 'Jhajjar → Lucknow', 'Reached Loading Point')] },
+  GJ05TK8832: { detail: 'On LD-260395 with Shree Ganesh Carriers', loads: [load('LD-260395', 'Ankleshwar → Indore', 'In Transit for Unloading')] },
 };
+const compact = (v: string) => v.replace(/[^a-z0-9]/gi, '').toUpperCase();
+
+export function checkTruck(number: string): BlacklistCandidate {
+  const hit = trucksOnLoads[compact(number)];
+  return { id: compact(number), partyType: 'truck', name: number, detail: hit?.detail ?? 'Truck', identifiers: { phones: [], vehicles: [number] }, openLoads: hit?.loads ?? [] };
+}
 
 const listed = (type: BlacklistPartyType, id: string) =>
   entries.some((e) => e.status === 'blacklisted' && e.partyType === type && e.partyId === id);
 
-export function listCandidates(type: BlacklistPartyType, brokerId?: string) {
-  const pool = brokerId ? (ownersBehind[brokerId] ?? []) : candidates[type];
-  return pool.filter((c) => !listed(type, c.id));
+export function listCandidates(type: BlacklistPartyType) {
+  return candidates[type].filter((c) => !listed(type, c.id));
 }
 
 export function counts() {
@@ -109,25 +110,27 @@ export function counts() {
     all: on.length,
     shipper: on.filter((e) => e.partyType === 'shipper').length,
     broker: on.filter((e) => e.partyType === 'broker').length,
-    fleet_owner: on.filter((e) => e.partyType === 'fleet_owner').length,
     driver: on.filter((e) => e.partyType === 'driver').length,
+    truck: on.filter((e) => e.partyType === 'truck').length,
     lifted: entries.length - on.length,
   };
 }
 
 export function create(body: CreateBlacklistBody, by: string): BlacklistEntry {
-  const broker = body.viaBrokerId ? candidates.broker.find((b) => b.id === body.viaBrokerId) : null;
   let c: BlacklistCandidate | undefined;
-  if (body.owner) {
-    c = { id: '', partyType: 'fleet_owner', name: body.owner.name, detail: `${body.owner.vehicles.length} truck${body.owner.vehicles.length === 1 ? '' : 's'} · typed from RC`, identifiers: { pan: body.owner.pan || null, phones: body.owner.phone ? [body.owner.phone] : [], vehicles: body.owner.vehicles }, openLoads: [] };
+  if (body.partyType === 'truck') {
+    const n = body.truckNumber ?? '';
+    if (entries.some((e) => e.status === 'blacklisted' && e.partyType === 'truck' && compact(e.name) === compact(n)))
+      throw new Error('This truck is already blacklisted.');
+    c = checkTruck(n);
   } else {
-    c = listCandidates(body.partyType, body.viaBrokerId ?? undefined).find((x) => x.id === body.partyId);
+    c = listCandidates(body.partyType).find((x) => x.id === body.partyId);
   }
   if (!c) throw new Error('That party was not found.');
   if (c.openLoads.length) throw new Error(`On ${c.openLoads.length} open load(s). Try again once they close.`);
   const e: BlacklistEntry = {
-    id: `bl-${Date.now()}`, partyType: body.partyType, partyId: body.partyId, name: c.name, detail: c.detail,
-    viaBroker: broker ? { id: broker.id, name: broker.name } : null, identifiers: c.identifiers,
+    id: `bl-${Date.now()}`, partyType: body.partyType, partyId: body.partyId, name: c.name,
+    detail: body.partyType === 'truck' ? 'Truck · added by Super Admin' : c.detail, identifiers: c.identifiers,
     reasonCode: body.reasonCode, reason: body.reason, blacklistedBy: by, blacklistedAt: new Date().toISOString(),
     status: 'blacklisted', catches: [],
   };

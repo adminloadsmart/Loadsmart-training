@@ -6,7 +6,7 @@ import type {
 
 export const BLACKLIST_PAGE = {
   title: 'Blacklist',
-  crumb: 'Shippers, brokers, fleet owners and drivers Loadsmart will not work with again',
+  crumb: 'Shippers, brokers, drivers and trucks Loadsmart will not work with again',
 } as const;
 
 export const BLACKLIST_TYPE_META: Record<
@@ -25,17 +25,17 @@ export const BLACKLIST_TYPE_META: Record<
     tone: 'purple',
     blocks: 'Cannot sign up again, bid or be placed on a load',
   },
-  fleet_owner: {
-    label: 'Fleet owner',
-    plural: 'Fleet owners',
-    tone: 'orange',
-    blocks: 'Their trucks cannot be placed, through any broker',
-  },
   driver: {
     label: 'Driver',
     plural: 'Drivers',
     tone: 'teal',
     blocks: 'Cannot be named on a load',
+  },
+  truck: {
+    label: 'Truck',
+    plural: 'Trucks',
+    tone: 'orange',
+    blocks: 'Cannot be assigned to any load, through any broker',
   },
 };
 
@@ -43,8 +43,8 @@ export const BLACKLIST_TYPE_TABS = [
   { id: 'all', label: 'All' },
   { id: 'shipper', label: 'Shippers' },
   { id: 'broker', label: 'Brokers' },
-  { id: 'fleet_owner', label: 'Fleet owners' },
   { id: 'driver', label: 'Drivers' },
+  { id: 'truck', label: 'Trucks' },
 ] as const;
 
 export const BLACKLIST_STATUS_TABS = [
@@ -88,9 +88,9 @@ export const MATCHED_ON_LABEL: Record<BlacklistCatch['matchedOn'], string> = {
 export const BLACKLIST_COPY = {
   listTitle: 'Blacklist',
   listSubtitle:
-    'Matched on GST, PAN, phone and DL, so a new name does not get them back in.',
+    'Matched on GST, PAN, phone, DL and truck number, so a new name does not get them back in.',
   add: '+ Blacklist someone',
-  search: 'Search name, GST, PAN, phone or DL',
+  search: 'Search name, GST, PAN, phone, DL or truck',
   emptyTitle: 'Nobody here',
   emptyDescription: 'Blacklisted parties show up here.',
   footnote:
@@ -99,21 +99,12 @@ export const BLACKLIST_COPY = {
   drawerTitle: 'Blacklist someone',
   drawerSubtitle: 'Only Super Admin can do this. It applies straight away.',
   who: 'Who is it?',
-  fleetOwnerHow: 'How do you know the fleet owner?',
-  fleetOwnerDirect: 'On Loadsmart',
-  fleetOwnerDirectHint: 'Registered as a fleet owner',
-  fleetOwnerBehind: 'Behind a broker',
-  fleetOwnerBehindHint: 'Owns trucks a broker placed with us',
-  broker: 'Broker',
-  brokerPlaceholder: 'Pick the broker',
   pick: (label: string) => `Pick the ${label.toLowerCase()}`,
-  ownerFromList: 'Fleet owner behind this broker',
-  ownerNotListed: 'Not in the list? Type the owner from the RC',
-  ownerName: 'Owner name (as on RC)',
-  ownerPhone: 'Owner phone',
-  ownerPan: 'Owner PAN',
-  ownerVehicles: 'Truck numbers',
-  ownerVehiclesHint: 'Separate with commas. Any broker offering one of these is stopped.',
+  truckNumber: 'Truck number',
+  truckPlaceholder: 'PB 10 AB 1234',
+  truckHint: 'As on the RC. Spaces do not matter.',
+  truckChecking: 'Checking open loads…',
+  truckClear: 'Not on any open load.',
   matchTitle: 'We will match on',
   matchNote: 'Anyone signing up, bidding or being named with one of these is stopped.',
   openTitle: (n: number) =>
@@ -143,9 +134,7 @@ export const BLACKLIST_COPY = {
   lifting: 'Lifting…',
   errors: {
     party: 'Pick who to blacklist.',
-    broker: 'Pick the broker first.',
-    ownerName: 'Enter the owner name.',
-    ownerId: 'Enter at least a phone, PAN or one truck number.',
+    truck: 'Enter a valid truck number, like PB 10 AB 1234.',
     reasonCode: 'Pick a reason.',
     reason: 'Say what happened.',
     liftReason: 'Say why it is being lifted.',

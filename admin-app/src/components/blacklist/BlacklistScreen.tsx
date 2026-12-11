@@ -197,9 +197,7 @@ export function BlacklistScreen() {
                           </span>
                         </div>
                         <span className="truncate text-[12px] text-muted-foreground">
-                          {e.viaBroker
-                            ? `Behind ${e.viaBroker.name} · ${e.detail}`
-                            : e.detail}
+                          {e.detail}
                         </span>
                       </div>
                     </td>

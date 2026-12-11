@@ -76,7 +76,7 @@ export function BlacklistDetailDrawer({
           />
         ) : null
       }
-      subtitle={meta ? `${meta.label}${e?.viaBroker ? ` · behind ${e.viaBroker.name}` : ''}` : ''}
+      subtitle={meta?.label ?? ''}
       description={e?.detail}
       footer={
         e?.status === 'blacklisted' ? (

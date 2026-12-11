@@ -15,7 +15,8 @@ on('GET', /^auth\/me$/, () => ({ id: 'sa', tenantId: null, fullName: 'Super Admi
 on('GET', /^loadsmart-ops\/blacklist$/, () => ({ items: BL.entries.slice(), counts: BL.counts() }));
 on('GET', /^loadsmart-ops\/blacklist\/reason-codes$/, () => BL.REASON_CODES);
 on('GET', /^loadsmart-ops\/blacklist\/candidates$/, (_m, q) =>
-  BL.listCandidates(q.get('type') as BlacklistPartyType, q.get('brokerId') || undefined));
+  BL.listCandidates(q.get('type') as BlacklistPartyType));
+on('GET', /^loadsmart-ops\/blacklist\/truck$/, (_m, q) => BL.checkTruck(q.get('number') || ''));
 on('POST', /^loadsmart-ops\/blacklist$/, (_m, _q, b) => BL.create(b as CreateBlacklistBody, 'Super Admin'));
 on('POST', /^loadsmart-ops\/blacklist\/([^/]+)\/lift$/, (m, _q, b) => BL.lift(m[1], (b as { reason: string }).reason, 'Super Admin'));
 on('GET', /^admin\/organizations$/, () => ({ items: [], total: 0, page: 1, limit: 50 }));

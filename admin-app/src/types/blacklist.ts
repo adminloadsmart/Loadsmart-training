@@ -1,5 +1,5 @@
 // Blacklist: parties Loadsmart must not work with again. Super Admin only.
-export type BlacklistPartyType = 'shipper' | 'broker' | 'fleet_owner' | 'driver';
+export type BlacklistPartyType = 'shipper' | 'broker' | 'driver' | 'truck';
 export type BlacklistStatus = 'blacklisted' | 'lifted';
 
 export type BlacklistIdentifiers = {
@@ -7,7 +7,7 @@ export type BlacklistIdentifiers = {
   pan?: string | null;
   phones: string[];
   dlNo?: string | null;
-  /** Fleet owner only: trucks on their RC. Any broker offering one is stopped. */
+  /** Truck only: the truck number. It cannot be assigned to any load. */
   vehicles?: string[];
 };
 
@@ -26,8 +26,6 @@ export type BlacklistEntry = {
   partyId: string | null;
   name: string;
   detail: string;
-  /** Fleet owner blacklisted from behind a broker. */
-  viaBroker: { id: string; name: string } | null;
   identifiers: BlacklistIdentifiers;
   reasonCode: string;
   reason: string;
@@ -60,9 +58,8 @@ export type BlacklistListResponse = {
 export type CreateBlacklistBody = {
   partyType: BlacklistPartyType;
   partyId: string | null;
-  viaBrokerId?: string | null;
-  /** Fleet owner typed in from the RC when they are not on the platform. */
-  owner?: { name: string; phone: string; pan: string; vehicles: string[] } | null;
+  /** Truck only: the truck number typed by Super Admin. */
+  truckNumber?: string | null;
   reasonCode: string;
   reason: string;
 };

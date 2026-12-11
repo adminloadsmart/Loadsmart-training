@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Ban, ShieldAlert } from 'lucide-react';
+import { Ban, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { toast } from 'sonner';
 
 import { CommonButton } from '@/components/admin/ui/CommonButton';
@@ -17,8 +17,10 @@ import {
   BLACKLIST_COPY as COPY,
   BLACKLIST_TYPE_META,
 } from '@/data/blacklist-content';
+import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { getApiErrorMessage } from '@/lib/api/getApiErrorMessage';
 import {
+  useCheckBlacklistTruckQuery,
   useCreateBlacklistMutation,
   useGetBlacklistCandidatesQuery,
   useGetBlacklistReasonCodesQuery,
@@ -28,23 +30,28 @@ import type { BlacklistPartyType } from '@/types/blacklist';
 const SECTION = 'flex flex-col gap-3 border-b border-border px-5 py-5';
 const SECTION_TITLE =
   'text-[11px] font-bold uppercase tracking-[0.08em] text-muted-foreground';
-const NEW_OWNER = '__new__';
-// "pb26g1002" → "PB 26 G 1002", the way RC numbers are shown everywhere else.
-const formatVehicle = (raw: string) => {
-  const v = raw.replace(/[^a-z0-9]/gi, '').toUpperCase();
+
+const compact = (raw: string) => raw.replace(/[^a-z0-9]/gi, '').toUpperCase();
+// "pb10ab1234" → "PB 10 AB 1234", the way RC numbers are shown everywhere else.
+export const formatTruck = (raw: string) => {
+  const v = compact(raw);
   const m = v.match(/^([A-Z]{2})(\d{1,2})([A-Z]{0,3})(\d{1,4})$/);
   return m ? [m[1], m[2], m[3], m[4]].filter(Boolean).join(' ') : v;
 };
+// State-series numbers (PB 10 AB 1234) and Bharat-series numbers (22 BH 1234 AA).
+const validTruck = (raw: string) =>
+  /^[A-Z]{2}\d{1,2}[A-Z]{0,3}\d{4}$/.test(compact(raw)) ||
+  /^\d{2}BH\d{4}[A-Z]{1,2}$/.test(compact(raw));
 
-const TYPE_OPTIONS = (
-  ['shipper', 'broker', 'fleet_owner', 'driver'] as const
-).map((t) => ({
-  value: t,
-  label: BLACKLIST_TYPE_META[t].label,
-  description: BLACKLIST_TYPE_META[t].blocks,
-}));
+const TYPE_OPTIONS = (['shipper', 'broker', 'driver', 'truck'] as const).map(
+  (t) => ({
+    value: t,
+    label: BLACKLIST_TYPE_META[t].label,
+    description: BLACKLIST_TYPE_META[t].blocks,
+  })
+);
 
-type Errors = Partial<Record<'party' | 'broker' | 'ownerName' | 'ownerId' | 'reasonCode' | 'reason', string>>;
+type Errors = Partial<Record<'party' | 'truck' | 'reasonCode' | 'reason', string>>;
 
 export function BlacklistDrawer({
   open,
@@ -54,39 +61,38 @@ export function BlacklistDrawer({
   onClose: () => void;
 }) {
   const [type, setType] = React.useState<BlacklistPartyType>('broker');
-  const [foHow, setFoHow] = React.useState<'direct' | 'behind'>('behind');
-  const [brokerId, setBrokerId] = React.useState('');
   const [partyId, setPartyId] = React.useState('');
-  const [owner, setOwner] = React.useState({ name: '', phone: '', pan: '', vehicles: '' });
+  const [truck, setTruck] = React.useState('');
   const [reasonCode, setReasonCode] = React.useState('');
   const [reason, setReason] = React.useState('');
   const [errors, setErrors] = React.useState<Errors>({});
 
-  const behind = type === 'fleet_owner' && foHow === 'behind';
+  const isTruck = type === 'truck';
+  const typedTruck = useDebouncedValue(truck, 350);
+  const truckOk = validTruck(typedTruck);
   const { data: reasonCodes = [] } = useGetBlacklistReasonCodesQuery(undefined, { skip: !open });
-  const { data: brokers = [] } = useGetBlacklistCandidatesQuery(
-    { type: 'broker' },
-    { skip: !open || !behind }
-  );
   const { data: candidates = [], isFetching } = useGetBlacklistCandidatesQuery(
-    { type, brokerId: behind ? brokerId : undefined },
-    { skip: !open || (behind && !brokerId) }
+    { type: isTruck ? 'broker' : type },
+    { skip: !open || isTruck }
   );
+  const { currentData: truckCheck, isFetching: checkingTruck } =
+    useCheckBlacklistTruckQuery(formatTruck(typedTruck), {
+      skip: !open || !isTruck || !truckOk,
+    });
   const [create, { isLoading }] = useCreateBlacklistMutation();
 
-  const typedOwner = behind && partyId === NEW_OWNER;
-  const picked = candidates.find((c) => c.id === partyId) ?? null;
-  const broker = brokers.find((b) => b.id === brokerId) ?? null;
-  // A typed-in owner's trucks are checked when saving; the server refuses if one is on an open load.
-  const openLoads = typedOwner ? [] : (picked?.openLoads ?? []);
-  void broker;
+  const picked = isTruck
+    ? truckOk && truckCheck
+      ? truckCheck
+      : null
+    : (candidates.find((c) => c.id === partyId) ?? null);
+  const openLoads = picked?.openLoads ?? [];
   const blocked = openLoads.length > 0;
   const meta = BLACKLIST_TYPE_META[type];
 
   const reset = () => {
     setPartyId('');
-    setBrokerId('');
-    setOwner({ name: '', phone: '', pan: '', vehicles: '' });
+    setTruck('');
     setReasonCode('');
     setReason('');
     setErrors({});
@@ -96,21 +102,11 @@ export function BlacklistDrawer({
     onClose();
   };
 
-  const ownerVehicles = owner.vehicles
-    .split(',')
-    .map((v) => formatVehicle(v))
-    .filter(Boolean);
-
   const submit = async (event: React.FormEvent) => {
     event.preventDefault();
     const next: Errors = {};
-    if (behind && !brokerId) next.broker = COPY.errors.broker;
-    if (!partyId) next.party = COPY.errors.party;
-    if (typedOwner) {
-      if (!owner.name.trim()) next.ownerName = COPY.errors.ownerName;
-      if (!owner.phone.trim() && !owner.pan.trim() && !ownerVehicles.length)
-        next.ownerId = COPY.errors.ownerId;
-    }
+    if (isTruck && !validTruck(truck)) next.truck = COPY.errors.truck;
+    if (!isTruck && !partyId) next.party = COPY.errors.party;
     if (!reasonCode) next.reasonCode = COPY.errors.reasonCode;
     if (!reason.trim()) next.reason = COPY.errors.reason;
     setErrors(next);
@@ -118,11 +114,8 @@ export function BlacklistDrawer({
     try {
       const entry = await create({
         partyType: type,
-        partyId: typedOwner ? null : partyId,
-        viaBrokerId: behind ? brokerId : null,
-        owner: typedOwner
-          ? { name: owner.name.trim(), phone: owner.phone.trim(), pan: owner.pan.trim().toUpperCase(), vehicles: ownerVehicles }
-          : null,
+        partyId: isTruck ? null : partyId,
+        truckNumber: isTruck ? formatTruck(truck) : null,
         reasonCode,
         reason: reason.trim(),
       }).unwrap();
@@ -132,11 +125,6 @@ export function BlacklistDrawer({
       toast.error('Could not blacklist', { description: getApiErrorMessage(error) });
     }
   };
-
-  const partyOptions = [
-    ...candidates.map((c) => ({ value: c.id, label: `${c.name} · ${c.detail}` })),
-    ...(behind && brokerId ? [{ value: NEW_OWNER, label: COPY.ownerNotListed }] : []),
-  ];
 
   return (
     <CommonSideDrawer
@@ -170,96 +158,45 @@ export function BlacklistDrawer({
             ariaLabel={COPY.who}
             className="sm:grid-cols-2"
           />
-          {type === 'fleet_owner' ? (
-            <CommonFormField label={COPY.fleetOwnerHow}>
-              <CommonChoiceCards
-                options={[
-                  { value: 'behind', label: COPY.fleetOwnerBehind, description: COPY.fleetOwnerBehindHint },
-                  { value: 'direct', label: COPY.fleetOwnerDirect, description: COPY.fleetOwnerDirectHint },
-                ]}
-                value={foHow}
-                onChange={(v) => {
-                  setFoHow(v);
-                  reset();
-                }}
-                ariaLabel={COPY.fleetOwnerHow}
-                className="sm:grid-cols-2"
+          {isTruck ? (
+            <div className="flex flex-col gap-1.5">
+              <CommonInputText
+                id="bl-truck"
+                label={COPY.truckNumber}
+                required
+                placeholder={COPY.truckPlaceholder}
+                value={truck}
+                onChange={(e) => setTruck(e.target.value.toUpperCase().slice(0, 14))}
+                onBlur={() => truck && setTruck(formatTruck(truck))}
+                error={errors.truck}
               />
-            </CommonFormField>
-          ) : null}
-          {behind ? (
-            <CommonFormField label={COPY.broker} htmlFor="bl-broker" required error={errors.broker}>
-              <CommonSearchableSelect
-                id="bl-broker"
-                value={brokerId}
-                onValueChange={(v) => {
-                  setBrokerId(v);
-                  setPartyId('');
-                }}
-                options={brokers.map((b) => ({ value: b.id, label: `${b.name} · ${b.detail}` }))}
-                placeholder={COPY.brokerPlaceholder}
-                ariaLabel={COPY.broker}
-                invalid={!!errors.broker}
-              />
-            </CommonFormField>
-          ) : null}
-          {!behind || brokerId ? (
-            <CommonFormField
-              label={behind ? COPY.ownerFromList : meta.label}
-              htmlFor="bl-party"
-              required
-              error={errors.party}
-            >
+              {!errors.truck ? (
+                <span className="text-[11.5px] text-muted-foreground">{COPY.truckHint}</span>
+              ) : null}
+            </div>
+          ) : (
+            <CommonFormField label={meta.label} htmlFor="bl-party" required error={errors.party}>
               <CommonSearchableSelect
                 id="bl-party"
                 value={partyId}
                 onValueChange={setPartyId}
-                options={partyOptions}
+                options={candidates.map((c) => ({ value: c.id, label: `${c.name} · ${c.detail}` }))}
                 loading={isFetching}
-                placeholder={COPY.pick(behind ? 'fleet owner' : meta.label)}
+                placeholder={COPY.pick(meta.label)}
                 ariaLabel={meta.label}
                 invalid={!!errors.party}
               />
             </CommonFormField>
-          ) : null}
-          {typedOwner ? (
-            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-              <CommonInputText
-                id="bl-owner-name"
-                label={COPY.ownerName}
-                required
-                value={owner.name}
-                onChange={(e) => setOwner({ ...owner, name: e.target.value })}
-                error={errors.ownerName}
-              />
-              <CommonInputText
-                id="bl-owner-phone"
-                label={COPY.ownerPhone}
-                inputMode="numeric"
-                leadingAddon="+91"
-                value={owner.phone}
-                onChange={(e) => setOwner({ ...owner, phone: e.target.value.replace(/\D/g, '').slice(0, 10) })}
-              />
-              <CommonInputText
-                id="bl-owner-pan"
-                label={COPY.ownerPan}
-                value={owner.pan}
-                onChange={(e) => setOwner({ ...owner, pan: e.target.value.toUpperCase().slice(0, 10) })}
-              />
-              <CommonInputText
-                id="bl-owner-vehicles"
-                label={COPY.ownerVehicles}
-                placeholder="PB 10 AB 1234, PB 10 CD 5678"
-                value={owner.vehicles}
-                onChange={(e) => setOwner({ ...owner, vehicles: e.target.value })}
-                error={errors.ownerId}
-              />
-              <p className="text-[11.5px] text-muted-foreground sm:col-span-2">{COPY.ownerVehiclesHint}</p>
-            </div>
-          ) : null}
+          )}
         </div>
 
-        {picked && !typedOwner ? (
+        {isTruck && truckOk && checkingTruck && !truckCheck ? (
+          <p className="border-b border-border px-5 py-4 text-[12.5px] text-muted-foreground">
+            {COPY.truckChecking}
+          </p>
+        ) : null}
+
+        {picked ? (
           <div className={SECTION}>
             <div>
               <span className={SECTION_TITLE}>{COPY.matchTitle}</span>
@@ -285,6 +222,11 @@ export function BlacklistDrawer({
                   </div>
                 </div>
               </div>
+            ) : isTruck ? (
+              <p className="flex items-center gap-2 text-[12.5px] text-success">
+                <CheckCircle2 className="size-4" />
+                {COPY.truckClear}
+              </p>
             ) : null}
           </div>
         ) : null}
@@ -315,8 +257,7 @@ export function BlacklistDrawer({
           <span className={SECTION_TITLE}>{COPY.blocksTitle}</span>
           <p className="flex items-start gap-2 text-[13px]">
             <Ban className="mt-0.5 size-4 shrink-0 text-red-600" />
-            {meta.blocks}
-            {behind ? ', whichever broker offers them.' : '.'}
+            {meta.blocks}.
           </p>
         </div>
       </form>

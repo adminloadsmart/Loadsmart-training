@@ -26,14 +26,20 @@ export const blacklistApi = baseApi
       }),
       getBlacklistCandidates: builder.query<
         BlacklistCandidate[],
-        { type: BlacklistPartyType; brokerId?: string }
+        { type: Exclude<BlacklistPartyType, 'truck'> }
       >({
-        query: ({ type, brokerId }) => ({
-          url: getBackendApiUrl(
-            `loadsmart-ops/blacklist/candidates?type=${type}${brokerId ? `&brokerId=${encodeURIComponent(brokerId)}` : ''}`
-          ),
+        query: ({ type }) => ({
+          url: getBackendApiUrl(`loadsmart-ops/blacklist/candidates?type=${type}`),
         }),
         transformResponse: unwrap<BlacklistCandidate[]>,
+        providesTags: ['Blacklist'],
+      }),
+      // A typed truck number: its identifiers and any open load it is on.
+      checkBlacklistTruck: builder.query<BlacklistCandidate, string>({
+        query: (number) => ({
+          url: getBackendApiUrl(`loadsmart-ops/blacklist/truck?number=${encodeURIComponent(number)}`),
+        }),
+        transformResponse: unwrap<BlacklistCandidate>,
         providesTags: ['Blacklist'],
       }),
       createBlacklist: builder.mutation<BlacklistEntry, CreateBlacklistBody>({
@@ -57,6 +63,7 @@ export const {
   useGetBlacklistQuery,
   useGetBlacklistReasonCodesQuery,
   useGetBlacklistCandidatesQuery,
+  useCheckBlacklistTruckQuery,
   useCreateBlacklistMutation,
   useLiftBlacklistMutation,
 } = blacklistApi;
