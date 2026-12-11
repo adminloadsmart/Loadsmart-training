@@ -1,4 +1,5 @@
 import '@/training/handlers';
+import '@/training/live-loader';
 import { table } from '@/training/registry';
 
 // Later registrations win, so the live training store can override the samples.

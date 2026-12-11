@@ -45,6 +45,17 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
       className={`${inter.variable} ${poppins.variable} h-full antialiased`}
       suppressHydrationWarning
     >
+      {process.env.NEXT_PUBLIC_TRAINING_LIVE === '1' ? (
+        <head>
+          {/* Training site login layer (public/js) — must load before the app. */}
+          {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+          <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" />
+          {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+          <script src="/js/config.js" />
+          {/* eslint-disable-next-line @next/next/no-sync-scripts */}
+          <script src="/js/ls.js" />
+        </head>
+      ) : null}
       <body className="h-full bg-background font-sans">
         <StoreProvider>
           <div className="flex h-full flex-col overflow-hidden rounded-lg border border-white p-2 m-0">

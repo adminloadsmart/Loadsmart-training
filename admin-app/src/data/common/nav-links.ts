@@ -196,9 +196,16 @@ const TRAINING_SA_NAV: NavGroup[] = [
   },
 ];
 
+// Screens switched on in this training build (all when unset).
+const READY = (process.env.NEXT_PUBLIC_TRAINING_READY ?? '').split(',').filter(Boolean);
+const trainingNav = TRAINING_SA_NAV.map((g) => ({
+  ...g,
+  items: READY.length ? g.items.filter((i) => READY.includes(i.id)) : g.items,
+})).filter((g) => g.items.length);
+
 export const NAV_BY_TEAM: Record<ConsoleTeam, NavGroup[]> = {
   [CONSOLE_TEAMS.superAdmin]:
-    process.env.NEXT_PUBLIC_TRAINING === '1' ? TRAINING_SA_NAV : SUPER_ADMIN_NAV,
+    process.env.NEXT_PUBLIC_TRAINING === '1' ? trainingNav : SUPER_ADMIN_NAV,
   [CONSOLE_TEAMS.approval]: [
     ...work([
       APPROVAL_INBOX,

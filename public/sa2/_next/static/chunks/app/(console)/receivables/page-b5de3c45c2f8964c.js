@@ -1,0 +1,1 @@
+(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([[781],{5409:(e,l,n)=>{"use strict";n.r(l),n.d(l,{default:()=>r});var s=n(12789);function r(){return(0,s.useEffect)(()=>{window.location.replace("/m/receivables.html")},[]),null}},34662:(e,l,n)=>{Promise.resolve().then(n.bind(n,5409))}},e=>{e.O(0,[415,842,358],()=>e(e.s=34662)),_N_E=e.O()}]);

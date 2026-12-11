@@ -8,6 +8,13 @@ export const TRAINING = process.env.NEXT_PUBLIC_TRAINING === '1';
 export const mockBaseQuery: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQueryError> = async (args) => {
   const a = typeof args === 'string' ? { url: args } : args;
   const u = new URL(a.url, 'https://api.training');
+  const params = (a as FetchArgs).params as Record<string, unknown> | undefined;
+  if (params)
+    for (const [k, v] of Object.entries(params)) {
+      if (v === undefined || v === null || v === '') continue;
+      if (Array.isArray(v)) v.forEach((x) => u.searchParams.append(k, String(x)));
+      else u.searchParams.set(k, String(v));
+    }
   const path = u.pathname.replace(/^\/+/, '');
   const method = (a.method || 'GET').toUpperCase();
   try {

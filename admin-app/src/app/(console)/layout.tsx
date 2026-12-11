@@ -203,7 +203,7 @@ function usePageMeta(pathname: string) {
 }
 
 export default function ConsoleLayout({ children }: ConsoleLayoutProps) {
-  const pathname = usePathname();
+  const pathname = usePathname().replace(/(.)\/$/, '$1');
   const isPayablesRoute = pathname.startsWith('/payables');
   const user = useAppSelector((state) => state.auth.user);
   const isAuthenticated = useAppSelector((state) => state.auth.isAuthenticated);

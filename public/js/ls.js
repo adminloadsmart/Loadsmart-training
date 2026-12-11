@@ -8,10 +8,12 @@
   const isSA = (p) => p.role === 'super_admin';
   const MODULES = [
     { id: 'console', label: 'Super Admin', desc: 'All loads, team members, masters, settings, post as shipper', href: '/sa/#all-loads', who: isSA },
+    { id: 'sa2', label: 'Super Admin (new design)', desc: 'Analytics, All Loads, Receivables, Team Members, Blacklist. More screens coming', href: '/sa2/overview/', who: isSA },
     { id: 'approval', label: 'Approval', desc: 'Verify onboarded users, post loads', href: '/m/approval.html', who: (p) => isSA(p) || p.team === 'approval' },
     { id: 'placement', label: 'Placement', desc: 'Bids, truck and driver, load memo', href: '/m/placement.html', who: (p) => isSA(p) || p.team === 'placement' },
     { id: 'tracking', label: 'Tracking', desc: 'Trip stages, documents, advance, POD', href: '/m/tracking.html', who: (p) => isSA(p) || p.team === 'tracking' },
     { id: 'ap', label: 'Payables', desc: 'Original POD, carrier balance, payments', href: '/m/payables.html', who: (p) => isSA(p) || p.team === 'ap' },
+    { id: 'ar', label: 'Receivables', desc: 'Advance and balance collection, invoices (practice data)', href: '/m/receivables.html', who: (p) => isSA(p) || p.team === 'ar' },
     { id: 'users', label: 'Users', href: '/sa/#team-members', who: isSA, hidden: true },
   ];
 
