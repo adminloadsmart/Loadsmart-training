@@ -2,9 +2,9 @@
 # Build the training Super Admin (static) into $2/public/sa2 from the admin-app source in $1.
 set -e
 SRC="$1"; REPO="$2"; BASE="${3:-/sa2}"
-W=/home/claude/stg/tbuild; rm -rf "$W"; mkdir -p "$W"
+W="${TMPDIR:-/tmp}/sa-build"; rm -rf "$W"; mkdir -p "$W"
 (cd "$SRC" && tar cf - --exclude=node_modules --exclude=.next --exclude=out --exclude=.git .) | (cd "$W" && tar xf -)
-ln -s /home/claude/stg/app/node_modules "$W/node_modules"
+ln -s "$(cd "$SRC" && pwd)/node_modules" "$W/node_modules"  # run npm ci in the source folder first
 cd "$W/src/app/(console)"
 KEEP="layout.tsx overview all-loads employees blacklist receivables"
 for d in *; do case " $KEEP " in *" $d "*) ;; *) rm -rf "$d";; esac; done
